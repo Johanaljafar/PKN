@@ -1,0 +1,305 @@
+{
+  "entities": {
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Legacy global high score entry separated by subject (Pancasila and UUD & NKRI).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player."
+        },
+        "playerName": {
+          "type": "string",
+          "description": "Display name chosen by the player (2-24 characters)."
+        },
+        "bestScore": {
+          "type": "integer",
+          "description": "Highest score achieved by the player across sessions for that subject."
+        },
+        "quizzesCleared": {
+          "type": "integer",
+          "description": "Best or cumulative quiz answers cleared for that subject."
+        },
+        "missionsCompleted": {
+          "type": "integer",
+          "description": "Best or cumulative missions completed for that subject."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Visibility marker for shared leaderboard queries."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when entry was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when entry was last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "playerName",
+        "bestScore",
+        "quizzesCleared",
+        "missionsCompleted",
+        "visibility",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ClassLeaderboardEntry": {
+      "title": "ClassLeaderboardEntry",
+      "description": "Per-class (Kelas 1–12) leaderboard entry tracking Puzzle PKN and Kahoot Exam high scores within a Kurikulum Merdeka Fase.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the student."
+        },
+        "gradeNumber": {
+          "type": "integer",
+          "description": "School class grade number (1 to 12)."
+        },
+        "faseId": {
+          "type": "string",
+          "enum": ["fase_a", "fase_b", "fase_c", "fase_d", "fase_e", "fase_f"],
+          "description": "Kurikulum Merdeka Fase matching gradeNumber."
+        },
+        "playerName": {
+          "type": "string",
+          "description": "Student display name (2-24 characters)."
+        },
+        "bestScore": {
+          "type": "integer",
+          "description": "Highest overall score in this class (max of puzzle and Kahoot scores)."
+        },
+        "pancasilaBestScore": {
+          "type": "integer",
+          "description": "Highest Puzzle Pancasila score in this class."
+        },
+        "uudNkriBestScore": {
+          "type": "integer",
+          "description": "Highest Puzzle UUD & NKRI score in this class."
+        },
+        "bhinnekaBestScore": {
+          "type": "integer",
+          "description": "Highest Puzzle Bhinneka Tunggal Ika score in this class."
+        },
+        "kahootBestScore": {
+          "type": "integer",
+          "description": "Highest Ujian Bareng exam score in this class."
+        },
+        "quizzesCleared": {
+          "type": "integer",
+          "description": "Best quiz answers cleared in this class."
+        },
+        "missionsCompleted": {
+          "type": "integer",
+          "description": "Best block missions completed in this class."
+        },
+        "examsCompleted": {
+          "type": "integer",
+          "description": "Total Kahoot exams completed in this class."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Visibility marker for shared per-class leaderboard queries."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the class entry was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the class entry was updated."
+        }
+      },
+      "required": [
+        "userId",
+        "gradeNumber",
+        "faseId",
+        "playerName",
+        "bestScore",
+        "pancasilaBestScore",
+        "uudNkriBestScore",
+        "kahootBestScore",
+        "quizzesCleared",
+        "missionsCompleted",
+        "examsCompleted",
+        "visibility",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "KahootRoom": {
+      "title": "KahootRoom",
+      "description": "Live Kahoot-style PKN quiz room keyed by a 6-digit PIN.",
+      "type": "object",
+      "properties": {
+        "pin": {
+          "type": "string",
+          "description": "6-digit room PIN matching the document ID."
+        },
+        "hostUserId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the room host."
+        },
+        "hostName": {
+          "type": "string",
+          "description": "Display name of the room host (2-24 chars)."
+        },
+        "gradeId": {
+          "type": "string",
+          "description": "Target class grade identifier (kelas_1..kelas_12)."
+        },
+        "subjectId": {
+          "type": "string",
+          "enum": ["all", "pancasila", "uud_nkri", "bhinneka_tunggal_ika"],
+          "description": "Quiz subject filter for the live exam."
+        },
+        "questionIds": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "Ordered list of question IDs used for the live exam."
+        },
+        "secondsPerQuestion": {
+          "type": "integer",
+          "description": "Timer duration per question in seconds (10-60)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["LOBBY", "QUESTION", "REVEAL", "FINISHED"],
+          "description": "Current phase of the live Kahoot exam."
+        },
+        "currentQuestionIndex": {
+          "type": "integer",
+          "description": "Zero-based index of the active question."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Room visibility marker."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "pin",
+        "hostUserId",
+        "hostName",
+        "gradeId",
+        "subjectId",
+        "questionIds",
+        "secondsPerQuestion",
+        "status",
+        "currentQuestionIndex",
+        "visibility",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "KahootParticipant": {
+      "title": "KahootParticipant",
+      "description": "Participant score and streak inside a live Kahoot room.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string"
+        },
+        "roomPin": {
+          "type": "string"
+        },
+        "playerName": {
+          "type": "string"
+        },
+        "score": {
+          "type": "integer"
+        },
+        "correctCount": {
+          "type": "integer"
+        },
+        "streak": {
+          "type": "integer"
+        },
+        "lastAnsweredIndex": {
+          "type": "integer"
+        },
+        "lastAnswerCorrect": {
+          "type": "boolean"
+        },
+        "lastPointsEarned": {
+          "type": "integer"
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "roomPin",
+        "playerName",
+        "score",
+        "correctCount",
+        "streak",
+        "lastAnsweredIndex",
+        "lastAnswerCorrect",
+        "lastPointsEarned",
+        "joinedAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/leaderboard/{userId}": {
+      "schema": {
+        "$ref": "#/entities/LeaderboardEntry"
+      },
+      "description": "Global Pancasila leaderboard scores."
+    },
+    "/leaderboard_tajwid/{userId}": {
+      "schema": {
+        "$ref": "#/entities/LeaderboardEntry"
+      },
+      "description": "Global UUD & NKRI leaderboard scores."
+    },
+    "/class_leaderboards/{gradeId}/entries/{userId}": {
+      "schema": {
+        "$ref": "#/entities/ClassLeaderboardEntry"
+      },
+      "description": "Dedicated per-class (Kelas 1–12) leaderboard entries readable by signed-in users and writable only by the owning user."
+    },
+    "/kahoot_rooms/{roomPin}": {
+      "schema": {
+        "$ref": "#/entities/KahootRoom"
+      },
+      "description": "Live Kahoot quiz rooms readable by PIN for signed-in users and controlled by the host."
+    },
+    "/kahoot_rooms/{roomPin}/participants/{userId}": {
+      "schema": {
+        "$ref": "#/entities/KahootParticipant"
+      },
+      "description": "Participant scores within a Kahoot live room."
+    }
+  }
+}

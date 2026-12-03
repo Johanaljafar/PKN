@@ -1,0 +1,8 @@
+{
+  "name": "pkn",
+  "description": "Game puzzle blok 8x8 edukatif bertema pendidikan pancasila dengan tantangan kuis pilihan ganda setiap kali membersihkan baris atau kolom.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

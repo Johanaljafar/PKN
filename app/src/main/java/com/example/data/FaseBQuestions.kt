@@ -1,0 +1,85 @@
+package com.example.data
+
+internal object FaseBQuestions {
+    val questions: List<QuizQuestion> = listOf(
+        // ==================== KELAS 3 (Pancasila: 15 soal) ====================
+        // Level 1 (5)
+        QuizQuestion(301, SchoolGrade.KELAS_3, QuizSubject.PANCASILA, QuestionLevel.LEVEL_1, "Makna Lambang", "Pada lambang sila kedua Pancasila, mata rantai berbentuk persegi melambangkan …", "Laki-laki", listOf("Perempuan", "Anak-anak", "Orang tua")),
+        QuizQuestion(302, SchoolGrade.KELAS_3, QuizSubject.PANCASILA, QuestionLevel.LEVEL_1, "Makna Lambang", "Pada lambang sila kedua Pancasila, mata rantai berbentuk lingkaran melambangkan …", "Perempuan", listOf("Laki-laki", "Pemimpin", "Pahlawan")),
+        QuizQuestion(303, SchoolGrade.KELAS_3, QuizSubject.PANCASILA, QuestionLevel.LEVEL_1, "Makna Lambang", "Padi dan kapas pada sila kelima melambangkan kebutuhan pokok rakyat Indonesia, yaitu …", "Pangan dan sandang", listOf("Senjata dan benteng", "Emas dan perak", "Jalan dan jembatan")),
+        QuizQuestion(304, SchoolGrade.KELAS_3, QuizSubject.PANCASILA, QuestionLevel.LEVEL_1, "Pengamalan Sila", "Membantu korban bencana alam tanpa membedakan suku atau agama sesuai dengan sila ke-…", "2", listOf("1", "4", "3")),
+        QuizQuestion(305, SchoolGrade.KELAS_3, QuizSubject.PANCASILA, QuestionLevel.LEVEL_1, "Pengamalan Sila", "Bangga menggunakan produk buatan dalam negeri Indonesia merupakan pengamalan sila …", "Persatuan Indonesia", listOf("Ketuhanan Yang Maha Esa", "Kemanusiaan yang adil dan beradab", "Kerakyatan")),
+        // Level 2 (5)
+        QuizQuestion(306, SchoolGrade.KELAS_3, QuizSubject.PANCASILA, QuestionLevel.LEVEL_2, "Makna Lambang", "Pohon beringin pada sila ketiga melambangkan tempat berteduh yang kuat bagi …", "Seluruh rakyat Indonesia", listOf("Hanya satu suku", "Hanya pejabat negara", "Pedagang asing")),
+        QuizQuestion(307, SchoolGrade.KELAS_3, QuizSubject.PANCASILA, QuestionLevel.LEVEL_2, "Makna Lambang", "Banteng dipilih sebagai lambang sila keempat karena merupakan hewan sosial yang suka …", "Berkumpul bersama (bermusyawarah)", listOf("Hidup menyendiri", "Tidur sepanjang hari", "Berpindah negara")),
+        QuizQuestion(308, SchoolGrade.KELAS_3, QuizSubject.PANCASILA, QuestionLevel.LEVEL_2, "Makna Lambang", "Garis tebal melintang di tengah perisai Burung Garuda melambangkan Indonesia dilalui garis …", "Khatulistiwa", listOf("Bujur barat", "Lingkar kutub", "Batas benua")),
+        QuizQuestion(309, SchoolGrade.KELAS_3, QuizSubject.PANCASILA, QuestionLevel.LEVEL_2, "Pengamalan Sila", "Tidak membeda-bedakan teman berdasarkan warna kulit atau status ekonomi mencerminkan sila …", "Kemanusiaan yang adil dan beradab", listOf("Ketuhanan Yang Maha Esa", "Persatuan Indonesia", "Kerakyatan")),
+        QuizQuestion(310, SchoolGrade.KELAS_3, QuizSubject.PANCASILA, QuestionLevel.LEVEL_2, "Pengamalan Sila", "Dalam musyawarah, kita tidak boleh memaksakan kehendak kepada orang lain, sesuai nilai sila …", "Kerakyatan yang dipimpin oleh hikmat kebijaksanaan…", listOf("Ketuhanan Yang Maha Esa", "Persatuan Indonesia", "Keadilan sosial")),
+        // Level 3 (5)
+        QuizQuestion(311, SchoolGrade.KELAS_3, QuizSubject.PANCASILA, QuestionLevel.LEVEL_3, "Bulu Garuda", "Jumlah bulu pada masing-masing sayap Burung Garuda Pancasila adalah …", "17 helai", listOf("8 helai", "19 helai", "45 helai")),
+        QuizQuestion(312, SchoolGrade.KELAS_3, QuizSubject.PANCASILA, QuestionLevel.LEVEL_3, "Bulu Garuda", "Jumlah bulu pada ekor Burung Garuda Pancasila adalah …", "8 helai", listOf("17 helai", "19 helai", "45 helai")),
+        QuizQuestion(313, SchoolGrade.KELAS_3, QuizSubject.PANCASILA, QuestionLevel.LEVEL_3, "Bulu Garuda", "Jumlah bulu pada pangkal ekor (bawah perisai) Burung Garuda Pancasila adalah …", "19 helai", listOf("8 helai", "17 helai", "45 helai")),
+        QuizQuestion(314, SchoolGrade.KELAS_3, QuizSubject.PANCASILA, QuestionLevel.LEVEL_3, "Bulu Garuda", "Jumlah bulu pada leher Burung Garuda Pancasila adalah …", "45 helai", listOf("17 helai", "8 helai", "19 helai")),
+        QuizQuestion(315, SchoolGrade.KELAS_3, QuizSubject.PANCASILA, QuestionLevel.LEVEL_3, "Bulu Garuda", "Susunan angka bulu Garuda (17-8-19-45) melambangkan tanggal …", "Proklamasi Kemerdekaan Indonesia", listOf("Sumpah Pemuda", "Kebangkitan Nasional", "Hari Pendidikan Nasional")),
+
+        // ==================== KELAS 3 (UUD & NKRI: 15 soal) ====================
+        // Level 1 (5)
+        QuizQuestion(316, SchoolGrade.KELAS_3, QuizSubject.UUD_NKRI, QuestionLevel.LEVEL_1, "Norma & Hukum", "Norma yang dibuat oleh lembaga berwenang negara dan memiliki sanksi tegas serta memaksa adalah norma …", "Hukum", listOf("Kesusilaan", "Kesopanan", "Etiket")),
+        QuizQuestion(317, SchoolGrade.KELAS_3, QuizSubject.UUD_NKRI, QuestionLevel.LEVEL_1, "Norma & Hukum", "Norma yang bersumber dari wahyu Tuhan Yang Maha Esa dalam kitab suci disebut norma …", "Agama", listOf("Hukum pidana", "Kesopanan", "Lalu lintas")),
+        QuizQuestion(318, SchoolGrade.KELAS_3, QuizSubject.UUD_NKRI, QuestionLevel.LEVEL_1, "NKRI", "Indonesia disebut sebagai negara maritim karena sebagian besar wilayahnya berupa …", "Lautan / Perairan", listOf("Pegunungan es", "Gurun pasir", "Padang tundra")),
+        QuizQuestion(319, SchoolGrade.KELAS_3, QuizSubject.UUD_NKRI, QuestionLevel.LEVEL_1, "NKRI", "Indonesia disebut sebagai negara agraris karena sebagian besar penduduknya bermata pencaharian di bidang …", "Pertanian", listOf("Pertambangan emas", "Penerbangan luar angkasa", "Perkapalan berat")),
+        QuizQuestion(320, SchoolGrade.KELAS_3, QuizSubject.UUD_NKRI, QuestionLevel.LEVEL_1, "Hak & Kewajiban", "Setiap warga negara berhak mendapatkan pendidikan sebagaimana tercantum dalam UUD 1945 Pasal …", "31", listOf("1", "15", "36")),
+        // Level 2 (5)
+        QuizQuestion(321, SchoolGrade.KELAS_3, QuizSubject.UUD_NKRI, QuestionLevel.LEVEL_2, "Pemerintahan Daerah", "Kepala pemerintahan di tingkat provinsi disebut …", "Gubernur", listOf("Bupati", "Wali Kota", "Camat")),
+        QuizQuestion(322, SchoolGrade.KELAS_3, QuizSubject.UUD_NKRI, QuestionLevel.LEVEL_2, "Pemerintahan Daerah", "Kepala pemerintahan di tingkat kabupaten disebut …", "Bupati", listOf("Gubernur", "Lurah", "Wali Kota")),
+        QuizQuestion(323, SchoolGrade.KELAS_3, QuizSubject.UUD_NKRI, QuestionLevel.LEVEL_2, "Pemerintahan Daerah", "Kepala pemerintahan di tingkat kota madya disebut …", "Wali Kota", listOf("Bupati", "Gubernur", "Kepala Desa")),
+        QuizQuestion(324, SchoolGrade.KELAS_3, QuizSubject.UUD_NKRI, QuestionLevel.LEVEL_2, "Hak & Kewajiban", "Membayar pajak dan menaati peraturan lalu lintas termasuk kewajiban warga negara terhadap …", "Negara", listOf("Sekolah saja", "Diri sendiri saja", "Organisasi hobi")),
+        QuizQuestion(325, SchoolGrade.KELAS_3, QuizSubject.UUD_NKRI, QuestionLevel.LEVEL_2, "Keamanan Negara", "Alat negara yang bertugas memelihara keamanan dan ketertiban masyarakat serta menegakkan hukum adalah …", "Polri (Kepolisian Negara Republik Indonesia)", listOf("TNI AL", "BPK", "KPU")),
+        // Level 3 (5)
+        QuizQuestion(326, SchoolGrade.KELAS_3, QuizSubject.UUD_NKRI, QuestionLevel.LEVEL_3, "Konstitusi Dasar", "Hari Konstitusi Indonesia diperingati setiap tanggal …", "18 Agustus", listOf("17 Agustus", "1 Juni", "10 November")),
+        QuizQuestion(327, SchoolGrade.KELAS_3, QuizSubject.UUD_NKRI, QuestionLevel.LEVEL_3, "Konstitusi Dasar", "Pembukaan UUD NRI Tahun 1945 terdiri atas …", "4 alinea", listOf("2 alinea", "3 alinea", "5 alinea")),
+        QuizQuestion(328, SchoolGrade.KELAS_3, QuizSubject.UUD_NKRI, QuestionLevel.LEVEL_3, "Sejarah Kemerdekaan", "Tokoh yang mengetik naskah teks Proklamasi Kemerdekaan Indonesia adalah …", "Sayuti Melik", listOf("Sukarni", "B.M. Diah", "Wikana")),
+        QuizQuestion(329, SchoolGrade.KELAS_3, QuizSubject.UUD_NKRI, QuestionLevel.LEVEL_3, "Sejarah Kemerdekaan", "Rumah perumusan teks Proklamasi Kemerdekaan Indonesia adalah kediaman …", "Laksamana Tadashi Maeda", listOf("Jenderal Terauchi", "Jenderal Soedirman", "Mr. Ahmad Soebardjo")),
+        QuizQuestion(330, SchoolGrade.KELAS_3, QuizSubject.UUD_NKRI, QuestionLevel.LEVEL_3, "Hak & Kewajiban", "Antara hak dan kewajiban dalam kehidupan sehari-hari harus dilaksanakan secara …", "Seimbang, dengan mendahulukan kewajiban", listOf("Menuntut hak tanpa kewajiban", "Mengabaikan kedua-duanya", "Mengutamakan kepentingan pribadi saja")),
+
+        // ==================== KELAS 4 (Pancasila: 15 soal) ====================
+        // Level 1 (5)
+        QuizQuestion(401, SchoolGrade.KELAS_4, QuizSubject.PANCASILA, QuestionLevel.LEVEL_1, "Sejarah Pancasila", "Hari Lahir Pancasila diperingati setiap tanggal …", "1 Juni", listOf("17 Agustus", "1 Oktober", "28 Oktober")),
+        QuizQuestion(402, SchoolGrade.KELAS_4, QuizSubject.PANCASILA, QuestionLevel.LEVEL_1, "Sejarah Pancasila", "Tokoh yang pertama kali menyampaikan istilah 'Pancasila' pada pidato 1 Juni 1945 adalah …", "Ir. Soekarno", listOf("Drs. Mohammad Hatta", "Ki Hajar Dewantara", "Jenderal Soedirman")),
+        QuizQuestion(403, SchoolGrade.KELAS_4, QuizSubject.PANCASILA, QuestionLevel.LEVEL_1, "Keragaman Budaya", "Rumah adat Tongkonan berasal dari provinsi …", "Sulawesi Selatan", listOf("Sumatra Barat", "Kalimantan Timur", "Papua Barat")),
+        QuizQuestion(404, SchoolGrade.KELAS_4, QuizSubject.PANCASILA, QuestionLevel.LEVEL_1, "Keragaman Budaya", "Tari Saman yang telah diakui UNESCO sebagai warisan budaya takbenda berasal dari …", "Aceh", listOf("Bali", "Jawa Timur", "Maluku")),
+        QuizQuestion(405, SchoolGrade.KELAS_4, QuizSubject.PANCASILA, QuestionLevel.LEVEL_1, "Keragaman Budaya", "Alat musik tradisional Angklung yang mendunia berasal dari daerah …", "Jawa Barat", listOf("Nusa Tenggara Timur", "Sulawesi Utara", "Riau")),
+        // Level 2 (5)
+        QuizQuestion(406, SchoolGrade.KELAS_4, QuizSubject.PANCASILA, QuestionLevel.LEVEL_2, "Pengamalan Sila", "Menghormati hak orang lain dan tidak berbuat curang dalam antrean sesuai dengan sila …", "Keadilan sosial bagi seluruh rakyat Indonesia", listOf("Ketuhanan Yang Maha Esa", "Persatuan Indonesia", "Kerakyatan")),
+        QuizQuestion(407, SchoolGrade.KELAS_4, QuizSubject.PANCASILA, QuestionLevel.LEVEL_2, "Pengamalan Sila", "Menghindari tindakan perundungan (bullying) di sekolah merupakan bentuk pengamalan sila ke-…", "2", listOf("1", "4", "5")),
+        QuizQuestion(408, SchoolGrade.KELAS_4, QuizSubject.PANCASILA, QuestionLevel.LEVEL_2, "Pengamalan Sila", "Memberikan kesempatan kepada setiap anggota rapat untuk berpendapat tanpa memotong pembicaraan sesuai sila ke-…", "4", listOf("1", "2", "3")),
+        QuizQuestion(409, SchoolGrade.KELAS_4, QuizSubject.PANCASILA, QuestionLevel.LEVEL_2, "Lambang Negara", "Perumus lambang negara Garuda Pancasila adalah …", "Sultan Hamid II", listOf("Wage Rudolf Supratman", "Ahmad Soebardjo", "Cipto Mangunkusumo")),
+        QuizQuestion(410, SchoolGrade.KELAS_4, QuizSubject.PANCASILA, QuestionLevel.LEVEL_2, "Lambang Negara", "Warna kuning keemasan pada Burung Garuda Pancasila melambangkan …", "Keluhuran, keagungan, dan kejayaan bangsa", listOf("Kesedihan sejarah", "Wilayah lautan", "Kesuburan hutan")),
+        // Level 3 (5)
+        QuizQuestion(411, SchoolGrade.KELAS_4, QuizSubject.PANCASILA, QuestionLevel.LEVEL_3, "Lambang Negara", "Warna dasar bagian perisai sila keempat (kepala banteng) dan sila pertama (bintang) berturut-turut adalah …", "Merah dan hitam", listOf("Putih dan hijau", "Biru dan kuning", "Hijau dan merah")),
+        QuizQuestion(412, SchoolGrade.KELAS_4, QuizSubject.PANCASILA, QuestionLevel.LEVEL_3, "Lambang Negara", "Warna dasar perisai sila ketiga (pohon beringin) dan sila kelima (padi dan kapas) adalah …", "Putih", listOf("Merah", "Hitam", "Biru tua")),
+        QuizQuestion(413, SchoolGrade.KELAS_4, QuizSubject.PANCASILA, QuestionLevel.LEVEL_3, "Lambang Negara", "Kepala Burung Garuda Pancasila menoleh ke sebelah kanan (dari sudut pandang burung) sebagai simbol …", "Kebaikan dan kebenaran", listOf("Kekuatan militer", "Wilayah barat", "Kemewahan istana")),
+        QuizQuestion(414, SchoolGrade.KELAS_4, QuizSubject.PANCASILA, QuestionLevel.LEVEL_3, "Tokoh Pendidikan", "Semboyan pendidikan Ki Hajar Dewantara 'Tut Wuri Handayani' memiliki arti …", "Dari belakang memberi dorongan dan arahan", listOf("Di depan memberi hukuman", "Di tengah menolak perubahan", "Belajar hanya untuk bangsawan")),
+        QuizQuestion(415, SchoolGrade.KELAS_4, QuizSubject.PANCASILA, QuestionLevel.LEVEL_3, "Tokoh Pendidikan", "Arti dari semboyan 'Ing Ngarsa Sung Tuladha' dari Ki Hajar Dewantara adalah …", "Di depan memberi teladan", listOf("Di belakang memberi dorongan", "Di tengah membangun semangat", "Belajar sepanjang hayat")),
+
+        // ==================== KELAS 4 (UUD & NKRI: 15 soal) ====================
+        // Level 1 (5)
+        QuizQuestion(416, SchoolGrade.KELAS_4, QuizSubject.UUD_NKRI, QuestionLevel.LEVEL_1, "Pemerintahan", "Kepala negara sekaligus kepala pemerintahan di Indonesia menurut UUD 1945 adalah …", "Presiden", listOf("Perdana Menteri", "Ketua DPR", "Ketua MA")),
+        QuizQuestion(417, SchoolGrade.KELAS_4, QuizSubject.UUD_NKRI, QuestionLevel.LEVEL_1, "Demokrasi", "Kata 'demokrasi' berasal dari bahasa Yunani 'demos' dan 'kratos' yang berarti pemerintahan dari, oleh, dan untuk …", "Rakyat", listOf("Raja", "Militer", "Bangsawan")),
+        QuizQuestion(418, SchoolGrade.KELAS_4, QuizSubject.UUD_NKRI, QuestionLevel.LEVEL_1, "Pertahanan", "Alat negara yang bertugas menjaga kedaulatan dan pertahanan negara dari ancaman militer adalah …", "TNI (Tentara Nasional Indonesia)", listOf("Polri", "Satpol PP", "Kejaksaan")),
+        QuizQuestion(419, SchoolGrade.KELAS_4, QuizSubject.UUD_NKRI, QuestionLevel.LEVEL_1, "UUD 1945", "Ibu kota baru Indonesia yang sedang dibangun bernama Ibu Kota Nusantara (IKN) terletak di …", "Kalimantan Timur", listOf("Sumatra Utara", "Sulawesi Selatan", "Jawa Timur")),
+        QuizQuestion(420, SchoolGrade.KELAS_4, QuizSubject.UUD_NKRI, QuestionLevel.LEVEL_1, "Otonomi Desa", "Pemimpin pemerintahan di tingkat desa yang dipilih langsung oleh warga desa disebut …", "Kepala Desa", listOf("Gubernur", "Bupati", "DPRD")),
+        // Level 2 (5)
+        QuizQuestion(421, SchoolGrade.KELAS_4, QuizSubject.UUD_NKRI, QuestionLevel.LEVEL_2, "UUD 1945 Pasal 1", "Menurut Pasal 1 ayat (1) UUD 1945, bentuk negara Indonesia adalah negara …", "Kesatuan yang berbentuk Republik", listOf("Serikat berbentuk Kerajaan", "Konfederasi", "Monarki Konstitusional")),
+        QuizQuestion(422, SchoolGrade.KELAS_4, QuizSubject.UUD_NKRI, QuestionLevel.LEVEL_2, "UUD 1945 Pasal 1", "Berdasarkan Pasal 1 ayat (2) UUD 1945, kedaulatan berada di tangan …", "Rakyat", listOf("Presiden semata", "Para menteri", "Panglima TNI")),
+        QuizQuestion(423, SchoolGrade.KELAS_4, QuizSubject.UUD_NKRI, QuestionLevel.LEVEL_2, "UUD 1945 Pasal 1", "Berdasarkan Pasal 1 ayat (3) UUD 1945, negara Indonesia adalah negara …", "Hukum", listOf("Kekuasaan absolut", "Militer", "Agama tunggal")),
+        QuizQuestion(424, SchoolGrade.KELAS_4, QuizSubject.UUD_NKRI, QuestionLevel.LEVEL_2, "Lembaga Pusat", "Lembaga perwakilan rakyat di tingkat pusat yang membentuk undang-undang bersama Presiden adalah …", "DPR (Dewan Perwakilan Rakyat)", listOf("BPK", "KPK", "TNI")),
+        QuizQuestion(425, SchoolGrade.KELAS_4, QuizSubject.UUD_NKRI, QuestionLevel.LEVEL_2, "Pemilu", "Sarana rakyat untuk memilih presiden, wakil presiden, serta anggota DPR dan DPD secara langsung disebut …", "Pemilihan Umum (Pemilu)", listOf("Sensus Penduduk", "Sidang Kabinet", "Musrenbang")),
+        // Level 3 (5)
+        QuizQuestion(426, SchoolGrade.KELAS_4, QuizSubject.UUD_NKRI, QuestionLevel.LEVEL_3, "Batas Wilayah", "Di sebelah utara, wilayah daratan Pulau Kalimantan berbatasan langsung dengan negara …", "Malaysia dan Brunei Darussalam", listOf("Australia", "Timor Leste", "Papua Nugini")),
+        QuizQuestion(427, SchoolGrade.KELAS_4, QuizSubject.UUD_NKRI, QuestionLevel.LEVEL_3, "Batas Wilayah", "Di sebelah timur Pulau Papua, Indonesia berbatasan darat secara langsung dengan negara …", "Papua Nugini", listOf("Timor Leste", "Malaysia", "Filipina")),
+        QuizQuestion(428, SchoolGrade.KELAS_4, QuizSubject.UUD_NKRI, QuestionLevel.LEVEL_3, "Batas Wilayah", "Di sebelah timur Pulau Timor, wilayah daratan Indonesia berbatasan langsung dengan negara …", "Timor Leste", listOf("Papua Nugini", "Singapura", "Thailand")),
+        QuizQuestion(429, SchoolGrade.KELAS_4, QuizSubject.UUD_NKRI, QuestionLevel.LEVEL_3, "Masa Jabatan", "Presiden dan Wakil Presiden dipilih langsung oleh rakyat untuk masa jabatan selama …", "5 tahun", listOf("3 tahun", "4 tahun", "7 tahun")),
+        QuizQuestion(430, SchoolGrade.KELAS_4, QuizSubject.UUD_NKRI, QuestionLevel.LEVEL_3, "Masa Jabatan", "Presiden dan Wakil Presiden dapat dipilih kembali dalam jabatan yang sama hanya untuk …", "Satu kali masa jabatan berikutnya (maksimal 2 periode)", listOf("Empat periode berturut-turut", "Seumur hidup", "Lima periode")),
+    )
+}

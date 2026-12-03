@@ -1,0 +1,328 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_:\\-]+$');
+    }
+
+    function isValidPin(pin) {
+      return pin is string && pin.matches('^[0-9]{6}$');
+    }
+
+    function isValidGradeId(gradeId) {
+      return gradeId in [
+        'kelas_1', 'kelas_2', 'kelas_3', 'kelas_4',
+        'kelas_5', 'kelas_6', 'kelas_7', 'kelas_8',
+        'kelas_9', 'kelas_10', 'kelas_11', 'kelas_12'
+      ];
+    }
+
+    function isValidFaseId(faseId) {
+      return faseId in ['fase_a', 'fase_b', 'fase_c', 'fase_d', 'fase_e', 'fase_f'];
+    }
+
+    function gradeMatchesFase(gradeNumber, faseId) {
+      return (gradeNumber in [1, 2] && faseId == 'fase_a') ||
+             (gradeNumber in [3, 4] && faseId == 'fase_b') ||
+             (gradeNumber in [5, 6] && faseId == 'fase_c') ||
+             (gradeNumber in [7, 8, 9] && faseId == 'fase_d') ||
+             (gradeNumber == 10 && faseId == 'fase_e') ||
+             (gradeNumber in [11, 12] && faseId == 'fase_f');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Legacy subject-level leaderboards
+    function isValidLeaderboardEntry(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.playerName is string && data.playerName.size() >= 2 && data.playerName.size() <= 24 &&
+             data.bestScore is int && data.bestScore >= 0 && data.bestScore <= 10000000 &&
+             data.quizzesCleared is int && data.quizzesCleared >= 0 && data.quizzesCleared <= 100000 &&
+             data.missionsCompleted is int && data.missionsCompleted >= 0 && data.missionsCompleted <= 100000 &&
+             data.visibility == 'public';
+    }
+
+    function canGetLeaderboardEntry(userId) {
+      return isSignedIn() &&
+             isValidId(userId) &&
+             (resource == null || request.auth.uid == userId || existing().visibility == 'public');
+    }
+
+    function canListLeaderboardEntries() {
+      return isSignedIn() && resource.data.visibility == 'public';
+    }
+
+    function canCreateLeaderboardEntry(userId) {
+      return isSignedIn() &&
+             isValidId(userId) &&
+             request.auth.uid == userId &&
+             incoming().userId == request.auth.uid &&
+             incoming().keys().hasAll([
+               'userId', 'playerName', 'bestScore', 'quizzesCleared',
+               'missionsCompleted', 'visibility', 'createdAt', 'updatedAt'
+             ]) &&
+             incoming().keys().hasOnly([
+               'userId', 'playerName', 'bestScore', 'quizzesCleared',
+               'missionsCompleted', 'visibility', 'createdAt', 'updatedAt'
+             ]) &&
+             incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+             incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+             isValidLeaderboardEntry(incoming());
+    }
+
+    function canUpdateLeaderboardEntry(userId) {
+      return isSignedIn() &&
+             isValidId(userId) &&
+             request.auth.uid == userId &&
+             isValidLeaderboardEntry(incoming()) &&
+             incoming().userId == existing().userId &&
+             incoming().createdAt == existing().createdAt &&
+             incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+             incoming().bestScore >= existing().bestScore &&
+             incoming().quizzesCleared >= existing().quizzesCleared &&
+             incoming().missionsCompleted >= existing().missionsCompleted &&
+             (
+               incoming().diff(existing()).affectedKeys().hasOnly(['playerName', 'updatedAt']) ||
+               incoming().diff(existing()).affectedKeys().hasOnly([
+                 'playerName', 'bestScore', 'quizzesCleared', 'missionsCompleted', 'updatedAt'
+               ])
+             );
+    }
+
+    function canDeleteLeaderboardEntry(userId) {
+      return isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    match /leaderboard/{userId} {
+      allow get: if canGetLeaderboardEntry(userId);
+      allow list: if canListLeaderboardEntries();
+      allow create: if canCreateLeaderboardEntry(userId);
+      allow update: if canUpdateLeaderboardEntry(userId);
+      allow delete: if canDeleteLeaderboardEntry(userId);
+    }
+
+    match /leaderboard_tajwid/{userId} {
+      allow get: if canGetLeaderboardEntry(userId);
+      allow list: if canListLeaderboardEntries();
+      allow create: if canCreateLeaderboardEntry(userId);
+      allow update: if canUpdateLeaderboardEntry(userId);
+      allow delete: if canDeleteLeaderboardEntry(userId);
+    }
+
+    // Per-class leaderboards (/class_leaderboards/{gradeId}/entries/{userId})
+    function isValidClassEntry(data, gradeId) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.gradeNumber is int && data.gradeNumber >= 1 && data.gradeNumber <= 12 &&
+             gradeId == ('kelas_' + string(data.gradeNumber)) &&
+             isValidFaseId(data.faseId) &&
+             gradeMatchesFase(data.gradeNumber, data.faseId) &&
+             data.playerName is string && data.playerName.size() >= 2 && data.playerName.size() <= 24 &&
+             data.bestScore is int && data.bestScore >= 0 && data.bestScore <= 10000000 &&
+             data.pancasilaBestScore is int && data.pancasilaBestScore >= 0 && data.pancasilaBestScore <= 10000000 &&
+             data.uudNkriBestScore is int && data.uudNkriBestScore >= 0 && data.uudNkriBestScore <= 10000000 &&
+             (!('bhinnekaBestScore' in data) || (data.bhinnekaBestScore is int && data.bhinnekaBestScore >= 0 && data.bhinnekaBestScore <= 10000000)) &&
+             data.kahootBestScore is int && data.kahootBestScore >= 0 && data.kahootBestScore <= 10000000 &&
+             data.quizzesCleared is int && data.quizzesCleared >= 0 && data.quizzesCleared <= 100000 &&
+             data.missionsCompleted is int && data.missionsCompleted >= 0 && data.missionsCompleted <= 100000 &&
+             data.examsCompleted is int && data.examsCompleted >= 0 && data.examsCompleted <= 100000 &&
+             data.visibility == 'public';
+    }
+
+    match /class_leaderboards/{gradeId}/entries/{userId} {
+      allow get: if isSignedIn() &&
+                    isValidGradeId(gradeId) &&
+                    isValidId(userId) &&
+                    (resource == null || request.auth.uid == userId || existing().visibility == 'public');
+
+      allow list: if isSignedIn() &&
+                     isValidGradeId(gradeId) &&
+                     resource.data.visibility == 'public';
+
+      allow create: if isSignedIn() &&
+                       isValidGradeId(gradeId) &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'gradeNumber', 'faseId', 'playerName',
+                         'bestScore', 'pancasilaBestScore', 'uudNkriBestScore', 'kahootBestScore',
+                         'quizzesCleared', 'missionsCompleted', 'examsCompleted',
+                         'visibility', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'gradeNumber', 'faseId', 'playerName',
+                         'bestScore', 'pancasilaBestScore', 'uudNkriBestScore', 'bhinnekaBestScore', 'kahootBestScore',
+                         'quizzesCleared', 'missionsCompleted', 'examsCompleted',
+                         'visibility', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidClassEntry(incoming(), gradeId);
+
+      allow update: if isSignedIn() &&
+                       isValidGradeId(gradeId) &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidClassEntry(incoming(), gradeId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().gradeNumber == existing().gradeNumber &&
+                       incoming().faseId == existing().faseId &&
+                       incoming().visibility == existing().visibility &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().bestScore >= existing().bestScore &&
+                       incoming().pancasilaBestScore >= existing().pancasilaBestScore &&
+                       incoming().uudNkriBestScore >= existing().uudNkriBestScore &&
+                       (!('bhinnekaBestScore' in incoming()) || incoming().bhinnekaBestScore >= (('bhinnekaBestScore' in existing()) ? existing().bhinnekaBestScore : 0)) &&
+                       incoming().kahootBestScore >= existing().kahootBestScore &&
+                       incoming().quizzesCleared >= existing().quizzesCleared &&
+                       incoming().missionsCompleted >= existing().missionsCompleted &&
+                       incoming().examsCompleted >= existing().examsCompleted &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'playerName', 'bestScore', 'pancasilaBestScore', 'uudNkriBestScore',
+                         'bhinnekaBestScore', 'kahootBestScore', 'quizzesCleared', 'missionsCompleted',
+                         'examsCompleted', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() &&
+                       isValidGradeId(gradeId) &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId;
+    }
+
+    // Live Kahoot rooms (/kahoot_rooms/{roomPin} and participants)
+    function isValidKahootRoom(data, roomPin) {
+      return data.pin == roomPin &&
+             data.hostUserId is string && data.hostUserId.size() >= 1 && data.hostUserId.size() <= 128 &&
+             data.hostName is string && data.hostName.size() >= 2 && data.hostName.size() <= 24 &&
+             isValidGradeId(data.gradeId) &&
+             data.subjectId in ['all', 'pancasila', 'uud_nkri', 'bhinneka_tunggal_ika'] &&
+             data.questionIds is list && data.questionIds.size() >= 5 && data.questionIds.size() <= 20 &&
+             data.secondsPerQuestion is int && data.secondsPerQuestion >= 10 && data.secondsPerQuestion <= 60 &&
+             data.status in ['LOBBY', 'QUESTION', 'REVEAL', 'FINISHED'] &&
+             data.currentQuestionIndex is int && data.currentQuestionIndex >= 0 &&
+             data.currentQuestionIndex < data.questionIds.size() &&
+             data.visibility == 'public';
+    }
+
+    function isValidKahootParticipant(data, roomPin) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.roomPin == roomPin &&
+             data.playerName is string && data.playerName.size() >= 2 && data.playerName.size() <= 24 &&
+             data.score is int && data.score >= 0 && data.score <= 100000 &&
+             data.correctCount is int && data.correctCount >= 0 && data.correctCount <= 20 &&
+             data.streak is int && data.streak >= 0 && data.streak <= 20 &&
+             data.lastAnsweredIndex is int && data.lastAnsweredIndex >= -1 && data.lastAnsweredIndex <= 19 &&
+             data.lastAnswerCorrect is bool &&
+             data.lastPointsEarned is int && data.lastPointsEarned >= 0 && data.lastPointsEarned <= 2000;
+    }
+
+    match /kahoot_rooms/{roomPin} {
+      allow get: if isSignedIn() && isValidPin(roomPin);
+      allow list: if isSignedIn() && resource.data.hostUserId == request.auth.uid;
+
+      allow create: if isSignedIn() &&
+                       isValidPin(roomPin) &&
+                       incoming().hostUserId == request.auth.uid &&
+                       incoming().status == 'LOBBY' &&
+                       incoming().currentQuestionIndex == 0 &&
+                       incoming().keys().hasAll([
+                         'pin', 'hostUserId', 'hostName', 'gradeId', 'subjectId',
+                         'questionIds', 'secondsPerQuestion', 'status',
+                         'currentQuestionIndex', 'visibility', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'pin', 'hostUserId', 'hostName', 'gradeId', 'subjectId',
+                         'questionIds', 'secondsPerQuestion', 'status',
+                         'currentQuestionIndex', 'visibility', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidKahootRoom(incoming(), roomPin);
+
+      allow update: if isSignedIn() &&
+                       isValidPin(roomPin) &&
+                       existing().hostUserId == request.auth.uid &&
+                       existing().status != 'FINISHED' &&
+                       incoming().pin == existing().pin &&
+                       incoming().hostUserId == existing().hostUserId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidKahootRoom(incoming(), roomPin) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'status', 'currentQuestionIndex', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() &&
+                       isValidPin(roomPin) &&
+                       existing().hostUserId == request.auth.uid;
+
+      match /participants/{userId} {
+        allow get: if isSignedIn() && isValidPin(roomPin) && isValidId(userId);
+        allow list: if isSignedIn() && isValidPin(roomPin) && resource.data.roomPin == roomPin;
+
+        allow create: if isSignedIn() &&
+                         isValidPin(roomPin) &&
+                         isValidId(userId) &&
+                         request.auth.uid == userId &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().roomPin == roomPin &&
+                         incoming().score == 0 &&
+                         incoming().correctCount == 0 &&
+                         incoming().streak == 0 &&
+                         incoming().lastAnsweredIndex == -1 &&
+                         incoming().lastPointsEarned == 0 &&
+                         incoming().keys().hasAll([
+                           'userId', 'roomPin', 'playerName', 'score', 'correctCount',
+                           'streak', 'lastAnsweredIndex', 'lastAnswerCorrect',
+                           'lastPointsEarned', 'joinedAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'roomPin', 'playerName', 'score', 'correctCount',
+                           'streak', 'lastAnsweredIndex', 'lastAnswerCorrect',
+                           'lastPointsEarned', 'joinedAt', 'updatedAt'
+                         ]) &&
+                         incoming().joinedAt is timestamp && incoming().joinedAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidKahootParticipant(incoming(), roomPin);
+
+        allow update: if isSignedIn() &&
+                         isValidPin(roomPin) &&
+                         isValidId(userId) &&
+                         request.auth.uid == userId &&
+                         incoming().userId == existing().userId &&
+                         incoming().roomPin == existing().roomPin &&
+                         incoming().joinedAt == existing().joinedAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().score >= existing().score &&
+                         incoming().correctCount >= existing().correctCount &&
+                         incoming().lastAnsweredIndex >= existing().lastAnsweredIndex &&
+                         isValidKahootParticipant(incoming(), roomPin) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'playerName', 'score', 'correctCount', 'streak',
+                           'lastAnsweredIndex', 'lastAnswerCorrect',
+                           'lastPointsEarned', 'updatedAt'
+                         ]);
+
+        allow delete: if isSignedIn() &&
+                         isValidPin(roomPin) &&
+                         isValidId(userId) &&
+                         request.auth.uid == userId;
+      }
+    }
+  }
+}

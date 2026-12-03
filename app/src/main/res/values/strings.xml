@@ -1,0 +1,66 @@
+<resources>
+    <string name="app_name">pkn</string>
+    <string name="label_score">Skor</string>
+    <string name="label_best">Terbaik</string>
+    <string name="label_mission_format">Misi: bersihkan %1$d baris (%2$d/%1$d)</string>
+    <string name="quiz_title_mission">Misi selesai!</string>
+    <string name="quiz_title_clear">Baris rapi!</string>
+    <string name="quiz_subtitle">Jawab dengan benar untuk lanjut bermain. Jawaban salah berarti game over.</string>
+    <string name="quiz_correct_feedback">Hebat, benar! +%1$d poin</string>
+    <string name="quiz_wrong_feedback">Kurang tepat. Jawaban: %1$s</string>
+    <string name="game_over_title">Game Over</string>
+    <string name="game_over_no_space">Tidak ada ruang lagi untuk balok yang tersisa.</string>
+    <string name="game_over_wrong_answer">Jawaban yang benar: %1$s</string>
+    <string name="game_over_summary">Skor akhir: %1$d · Terbaik: %2$d</string>
+    <string name="game_over_quiz_stats">Kuis benar: %1$d · Misi tuntas: %2$d</string>
+    <string name="action_play_again">Main lagi</string>
+    <string name="action_restart">Mulai ulang</string>
+    <string name="action_toggle_theme">Ubah tema tampilan</string>
+    <string name="action_mute_sound">Matikan suara</string>
+    <string name="action_unmute_sound">Nyalakan suara</string>
+    <string name="action_open_glossary">Ringkasan Materi</string>
+    <string name="action_open_leaderboard">Papan Skor Kelas</string>
+    <string name="action_edit_player_name">Ganti kelas, nama &amp; mode</string>
+    <string name="action_close">Tutup</string>
+    <string name="glossary_title">Bank Soal %1$s</string>
+    <string name="glossary_subtitle">%1$d soal terbagi dalam Fase A–F &amp; Kelas 1–12</string>
+    <string name="drag_hint">Seret balok ke papan 8×8 untuk menyusun baris atau kolom penuh</string>
+
+    <!-- Auth & Player Name Setup -->
+    <string name="auth_subtitle">Masuk dengan Google untuk menyimpan nama, memilih Fase &amp; Kelas, dan bersaing di peringkat kelas.</string>
+    <string name="auth_google_button">Masuk dengan Google</string>
+    <string name="auth_loading">Memeriksa akun…</string>
+    <string name="setup_title">Profil, Fase &amp; Kelas PKN</string>
+    <string name="setup_subtitle">Pilih Fase Kurikulum Merdeka dan Kelasmu. Setiap kelas memiliki soal dan peringkat tersendiri.</string>
+    <string name="setup_fase_title">1. Pilih Tingkatan Fase</string>
+    <string name="setup_grade_title">2. Pilih Kelas (%1$s)</string>
+    <string name="setup_subject_title">3. Pilih Bidang Soal Puzzle</string>
+    <string name="setup_name_label">Nama Siswa / Pemain</string>
+    <string name="setup_name_placeholder">Contoh: Budi Santoso</string>
+    <string name="setup_name_helper">2–24 karakter</string>
+    <string name="setup_name_error">Nama pemain harus 2 sampai 24 karakter.</string>
+    <string name="setup_level_title">Level Pertanyaan %1$s</string>
+    <string name="setup_level_hint_progressive">Bertahap: mulai Level 1 (Mudah), naik Level 2 (Sedang) &amp; Level 3 (Sulit).</string>
+    <string name="setup_level_hint_fixed">Fokus soal %1$s (+%2$d poin per jawaban benar).</string>
+    <string name="setup_start_button">Mulai Puzzle %1$s</string>
+    <string name="setup_start_kahoot_button">Ujian Bareng · %1$s</string>
+    <string name="setup_sign_out">Keluar Akun</string>
+    <string name="setup_player_badge">%1$s · %2$s · %3$s</string>
+
+    <!-- Per-Class Leaderboard -->
+    <string name="leaderboard_title">Peringkat Kelas PKN</string>
+    <string name="leaderboard_preview_title">Peringkat %1$s (%2$s)</string>
+    <string name="leaderboard_subtitle">Ranking terpisah untuk setiap Kelas 1 sampai Kelas 12</string>
+    <string name="leaderboard_live_badge">Live · Kelas</string>
+    <string name="leaderboard_empty">Belum ada skor di %1$s. Jadilah peringkat #1 di kelas ini!</string>
+    <string name="leaderboard_you_badge">Anda</string>
+    <string name="leaderboard_your_rank">Peringkat %1$s Anda: #%2$d dari %3$d siswa</string>
+    <string name="leaderboard_entry_stats">Ujian %1$d · %2$d kuis · %3$d ujian</string>
+    <string name="leaderboard_loading">Memuat peringkat kelas…</string>
+    <string name="leaderboard_retry">Coba Lagi</string>
+    <string name="action_back">Kembali</string>
+
+    <!-- Ujian Bareng -->
+    <string name="kahoot_title">Ujian Bareng</string>
+    <string name="kahoot_subtitle">Jawab cepat &amp; tepat untuk skor kecepatan dan bonus streak!</string>
+</resources>
