@@ -84,9 +84,10 @@ data class KahootUiState(
 
 class KahootViewModel(
     application: Application,
-    private val kahootRepository: KahootRepository,
-    private val leaderboardRepository: LeaderboardRepository,
-    private val currentUserId: String,
+    private val kahootRepository: KahootRepository? = null,
+    private val leaderboardRepository: LeaderboardRepository? = null,
+    private val currentUserId: String? = null,
+    private val onSoloScoreSaved: ((SchoolGrade, Int) -> Unit)? = null,
 ) : AndroidViewModel(application) {
 
     private val soundEffectsPlayer = SoundEffectsPlayer(application.applicationContext)
@@ -323,10 +324,12 @@ class KahootViewModel(
         soundEffectsPlayer.playLineClear(2)
         val state = _uiState.value
         _uiState.update { it.copy(phase = KahootPhase.SOLO_FINISHED) }
+        onSoloScoreSaved?.invoke(state.selectedGrade, state.score)
 
-        if (!state.syncedResultToClass) {
+        val repo = leaderboardRepository
+        if (repo != null && !state.syncedResultToClass) {
             viewModelScope.launch {
-                val result = leaderboardRepository.syncClassKahootResult(
+                val result = repo.syncClassKahootResult(
                     grade = state.selectedGrade,
                     rawName = activePlayerName,
                     kahootScore = state.score,
@@ -343,6 +346,13 @@ class KahootViewModel(
     // LIVE PIN ROOM KAHOOT
     // ============================================================
     fun createLiveRoom(hostName: String) {
+        val repo = kahootRepository
+        if (repo == null || currentUserId.isNullOrBlank()) {
+            _uiState.update {
+                it.copy(errorMessage = "Masuk dengan Google terlebih dahulu untuk membuat Ruang PIN Live.")
+            }
+            return
+        }
         cancelTimersAndObservers()
         activePlayerName = hostName.trim().ifBlank { "Host" }
         val state = _uiState.value
@@ -358,7 +368,7 @@ class KahootViewModel(
 
         _uiState.update { it.copy(isLoading = true, errorMessage = null) }
         viewModelScope.launch {
-            val result = kahootRepository.createRoom(
+            val result = repo.createRoom(
                 rawHostName = activePlayerName,
                 grade = state.selectedGrade,
                 subjectFilter = state.subjectFilter,
@@ -380,11 +390,18 @@ class KahootViewModel(
     }
 
     fun joinLiveRoom(pin: String, playerName: String) {
+        val repo = kahootRepository
+        if (repo == null || currentUserId.isNullOrBlank()) {
+            _uiState.update {
+                it.copy(errorMessage = "Masuk dengan Google terlebih dahulu untuk bergabung ke Ruang PIN Live.")
+            }
+            return
+        }
         cancelTimersAndObservers()
         activePlayerName = playerName.trim().ifBlank { "Pemain" }
         _uiState.update { it.copy(isLoading = true, errorMessage = null) }
         viewModelScope.launch {
-            val result = kahootRepository.joinRoom(pin, activePlayerName)
+            val result = repo.joinRoom(pin, activePlayerName)
             result.onSuccess { room ->
                 startObservingLiveRoom(
                     room = room,
@@ -402,6 +419,7 @@ class KahootViewModel(
     }
 
     private fun startObservingLiveRoom(room: KahootRoom, isHost: Boolean) {
+        val repo = kahootRepository ?: return
         val loadedQuestions = room.questionIds.mapNotNull { id -> QuizBanks.byId(id.toInt()) }
         lastObservedLiveStatus = null
         lastObservedLiveIndex = -1
@@ -434,7 +452,7 @@ class KahootViewModel(
         }
 
         roomObserverJob = viewModelScope.launch {
-            kahootRepository.observeRoom(room.pin).collect { latestRoom ->
+            repo.observeRoom(room.pin).collect { latestRoom ->
                 if (latestRoom == null) {
                     _uiState.update {
                         it.copy(
@@ -450,7 +468,7 @@ class KahootViewModel(
         }
 
         participantsObserverJob = viewModelScope.launch {
-            kahootRepository.observeParticipants(room.pin).collect { participants ->
+            repo.observeParticipants(room.pin).collect { participants ->
                 val me = participants.firstOrNull { it.userId == currentUserId }
                 _uiState.update { state ->
                     state.copy(
@@ -551,9 +569,10 @@ class KahootViewModel(
                     )
                 }
                 val isParticipant = state.liveParticipants.any { it.userId == currentUserId }
-                if (!state.syncedResultToClass && isParticipant && state.score > 0) {
+                val lbRepo = leaderboardRepository
+                if (lbRepo != null && !state.syncedResultToClass && isParticipant && state.score > 0) {
                     viewModelScope.launch {
-                        val res = leaderboardRepository.syncClassKahootResult(
+                        val res = lbRepo.syncClassKahootResult(
                             grade = room.grade,
                             rawName = activePlayerName,
                             kahootScore = state.score,
@@ -571,6 +590,7 @@ class KahootViewModel(
     fun submitLiveAnswer(option: String) {
         val state = _uiState.value
         val room = state.liveRoom ?: return
+        val repo = kahootRepository ?: return
         if (state.phase != KahootPhase.LIVE_QUESTION || state.selectedOption != null) return
         val question = state.currentQuestion ?: return
 
@@ -599,7 +619,7 @@ class KahootViewModel(
         }
 
         viewModelScope.launch {
-            kahootRepository.submitAnswerScore(
+            repo.submitAnswerScore(
                 pin = room.pin,
                 playerName = activePlayerName,
                 questionIndex = state.currentQuestionIndex,
@@ -613,24 +633,25 @@ class KahootViewModel(
     fun hostStartOrNextQuestion() {
         val state = _uiState.value
         val room = state.liveRoom ?: return
+        val repo = kahootRepository ?: return
         if (!state.isHost) return
 
         viewModelScope.launch {
             when (room.roomStatus) {
                 KahootRoomStatus.LOBBY -> {
-                    kahootRepository.advanceRoom(room.pin, KahootRoomStatus.QUESTION, 0)
+                    repo.advanceRoom(room.pin, KahootRoomStatus.QUESTION, 0)
                 }
 
                 KahootRoomStatus.QUESTION -> {
-                    kahootRepository.advanceRoom(room.pin, KahootRoomStatus.REVEAL, room.currentQuestionIndex)
+                    repo.advanceRoom(room.pin, KahootRoomStatus.REVEAL, room.currentQuestionIndex)
                 }
 
                 KahootRoomStatus.REVEAL -> {
                     val nextIdx = room.currentQuestionIndex + 1
                     if (nextIdx < room.questionIds.size) {
-                        kahootRepository.advanceRoom(room.pin, KahootRoomStatus.QUESTION, nextIdx)
+                        repo.advanceRoom(room.pin, KahootRoomStatus.QUESTION, nextIdx)
                     } else {
-                        kahootRepository.advanceRoom(room.pin, KahootRoomStatus.FINISHED, room.currentQuestionIndex)
+                        repo.advanceRoom(room.pin, KahootRoomStatus.FINISHED, room.currentQuestionIndex)
                     }
                 }
 
@@ -642,9 +663,10 @@ class KahootViewModel(
     fun hostFinishEarly() {
         val state = _uiState.value
         val room = state.liveRoom ?: return
+        val repo = kahootRepository ?: return
         if (!state.isHost) return
         viewModelScope.launch {
-            kahootRepository.advanceRoom(
+            repo.advanceRoom(
                 pin = room.pin,
                 nextStatus = KahootRoomStatus.FINISHED,
                 nextQuestionIndex = room.currentQuestionIndex,

@@ -74,12 +74,20 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                             prefs.bestScoreForGrade(grade),
                         )
                     }
+                    val mergedKahootMap = SchoolGrade.entries.associateWith { grade ->
+                        maxOf(
+                            state.kahootBestByGrade[grade] ?: 0,
+                            prefs.kahootBestForGrade(grade),
+                        )
+                    }
                     val currentGradeBest = mergedGradeMap[gradeToUse] ?: 0
                     state.copy(
                         quizSubject = subjectToUse,
                         selectedGrade = gradeToUse,
                         bestScoresBySubject = mergedSubjectMap,
                         bestScoresByGrade = mergedGradeMap,
+                        kahootBestByGrade = mergedKahootMap,
+                        playerName = prefs.playerName.ifBlank { state.playerName },
                         bestScore = currentGradeBest,
                         themeMode = prefs.themeMode,
                         isSoundMuted = prefs.isSoundMuted,
@@ -220,6 +228,29 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             }
             viewModelScope.launch {
                 preferencesRepository.saveBestScoreForGrade(grade, cloudBest)
+            }
+        }
+    }
+
+    fun saveLocalPlayerName(rawName: String): String {
+        val sanitized = rawName.trim().replace(Regex("\\s+"), " ").take(24)
+        if (sanitized.isNotEmpty()) {
+            _uiState.update { it.copy(playerName = sanitized) }
+            viewModelScope.launch {
+                preferencesRepository.savePlayerName(sanitized)
+            }
+        }
+        return sanitized.ifBlank { "Siswa" }
+    }
+
+    fun saveLocalKahootBest(grade: SchoolGrade, score: Int) {
+        val currentBest = _uiState.value.kahootBestByGrade[grade] ?: 0
+        if (score > currentBest) {
+            _uiState.update { state ->
+                state.copy(kahootBestByGrade = state.kahootBestByGrade + (grade to score))
+            }
+            viewModelScope.launch {
+                preferencesRepository.saveKahootBestForGrade(grade, score)
             }
         }
     }

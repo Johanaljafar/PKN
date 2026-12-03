@@ -16,6 +16,8 @@
 -keep class androidx.credentials.** { *; }
 -keep class com.google.android.libraries.identity.googleid.** { *; }
 -keep class com.google.firebase.auth.** { *; }
+-keep class androidx.lifecycle.AndroidViewModel
+-keepnames class * extends androidx.lifecycle.ViewModel
 -keepclassmembers class * extends androidx.lifecycle.ViewModel {
     <init>(...);
 }

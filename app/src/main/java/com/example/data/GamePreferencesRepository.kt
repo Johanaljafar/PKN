@@ -28,6 +28,7 @@ data class StoredGamePrefs(
     val isSoundMuted: Boolean = false,
     val quizLevelMode: QuizLevelMode = QuizLevelMode.PROGRESSIVE,
     val quizSubject: QuizSubject = QuizSubject.PANCASILA,
+    val playerName: String = "",
 ) {
     fun bestScoreFor(subject: QuizSubject): Int = when (subject) {
         QuizSubject.PANCASILA -> bestScorePancasila
@@ -49,6 +50,7 @@ class GamePreferencesRepository(private val context: Context) {
         val SOUND_MUTED = booleanPreferencesKey("sound_muted")
         val QUIZ_LEVEL_MODE = stringPreferencesKey("quiz_level_mode")
         val QUIZ_SUBJECT = stringPreferencesKey("quiz_subject")
+        val PLAYER_NAME = stringPreferencesKey("player_name")
 
         fun gradeBestKey(grade: SchoolGrade) = intPreferencesKey("best_score_${grade.id}")
         fun gradeKahootBestKey(grade: SchoolGrade) = intPreferencesKey("kahoot_best_${grade.id}")
@@ -89,6 +91,7 @@ class GamePreferencesRepository(private val context: Context) {
             isSoundMuted = muted,
             quizLevelMode = levelMode,
             quizSubject = subject,
+            playerName = prefs[Keys.PLAYER_NAME].orEmpty(),
         )
     }
 
@@ -153,6 +156,13 @@ class GamePreferencesRepository(private val context: Context) {
     suspend fun saveQuizSubject(subject: QuizSubject) {
         context.gameDataStore.edit { prefs ->
             prefs[Keys.QUIZ_SUBJECT] = subject.name
+        }
+    }
+
+    suspend fun savePlayerName(name: String) {
+        val trimmed = name.trim().take(24)
+        context.gameDataStore.edit { prefs ->
+            prefs[Keys.PLAYER_NAME] = trimmed
         }
     }
 }

@@ -32,6 +32,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.filled.AddCircleOutline
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CheckCircle
@@ -127,6 +128,7 @@ fun KahootExamScreen(
     onOpenClassLeaderboard: (SchoolGrade) -> Unit,
     onBackToSetup: () -> Unit,
     onClearError: () -> Unit,
+    onRequestGoogleSignIn: () -> Unit = {},
 ) {
     var showLeaveConfirm by rememberSaveable { mutableStateOf(false) }
 
@@ -232,6 +234,7 @@ fun KahootExamScreen(
                 when (uiState.phase) {
                     KahootPhase.HUB -> KahootHubContent(
                         uiState = uiState,
+                        isOfflineMode = currentUserId.isBlank(),
                         onSelectGrade = onSelectGrade,
                         onSelectSubjectFilter = onSelectSubjectFilter,
                         onSelectQuestionCount = onSelectQuestionCount,
@@ -241,6 +244,7 @@ fun KahootExamScreen(
                         onCreateLiveRoom = onCreateLiveRoom,
                         onJoinLiveRoom = onJoinLiveRoom,
                         onClearError = onClearError,
+                        onRequestGoogleSignIn = onRequestGoogleSignIn,
                     )
 
                     KahootPhase.SOLO_COUNTDOWN -> KahootCountdownContent(
@@ -292,6 +296,7 @@ fun KahootExamScreen(
 
                     KahootPhase.SOLO_FINISHED -> KahootSoloSummaryContent(
                         uiState = uiState,
+                        isOfflineMode = currentUserId.isBlank(),
                         onPlayAgain = onStartSoloExam,
                         onOpenLeaderboard = { onOpenClassLeaderboard(uiState.selectedGrade) },
                         onBackToHub = onResetToHub,
@@ -378,6 +383,7 @@ fun KahootExamScreen(
 @Composable
 private fun KahootHubContent(
     uiState: KahootUiState,
+    isOfflineMode: Boolean,
     onSelectGrade: (SchoolGrade) -> Unit,
     onSelectSubjectFilter: (ExamSubjectFilter) -> Unit,
     onSelectQuestionCount: (Int) -> Unit,
@@ -387,6 +393,7 @@ private fun KahootHubContent(
     onCreateLiveRoom: () -> Unit,
     onJoinLiveRoom: (String) -> Unit,
     onClearError: () -> Unit,
+    onRequestGoogleSignIn: () -> Unit,
 ) {
     val akidahColors = LocalAkidahColors.current
     var pinInput by rememberSaveable { mutableStateOf("") }
@@ -621,76 +628,100 @@ private fun KahootHubContent(
                     )
                 }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+                if (isOfflineMode) {
                     Text(
-                        text = "Host juga ikut menjawab soal",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.weight(1f),
+                        text = stringResource(R.string.kahoot_live_offline_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Switch(
-                        checked = uiState.hostAlsoPlays,
-                        onCheckedChange = onSetHostAlsoPlays,
-                    )
-                }
-
-                Button(
-                    onClick = onCreateLiveRoom,
-                    enabled = !uiState.isLoading,
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .minimumInteractiveComponentSize()
-                        .testTag("kahoot_create_room_button"),
-                ) {
-                    if (uiState.isLoading) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(18.dp),
-                            color = MaterialTheme.colorScheme.onPrimary,
-                            strokeWidth = 2.dp,
-                        )
-                    } else {
+                    Button(
+                        onClick = onRequestGoogleSignIn,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minimumInteractiveComponentSize()
+                            .testTag("kahoot_offline_signin_button"),
+                    ) {
                         Icon(
-                            imageVector = Icons.Filled.AddCircleOutline,
+                            imageVector = Icons.AutoMirrored.Filled.Login,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp),
                         )
                         Spacer(Modifier.width(8.dp))
-                        Text("Buat Ruang PIN (${uiState.selectedGrade.label})")
+                        Text(stringResource(R.string.auth_google_button))
                     }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    OutlinedTextField(
-                        value = pinInput,
-                        onValueChange = { next ->
-                            pinInput = next.filter { it.isDigit() }.take(6)
-                            onClearError()
-                        },
-                        label = { Text("Masukkan 6 digit PIN") },
-                        placeholder = { Text("Contoh: 482910") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("kahoot_pin_input"),
-                    )
-                    OutlinedButton(
-                        onClick = { onJoinLiveRoom(pinInput) },
-                        enabled = !uiState.isLoading && pinInput.length == 6,
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .testTag("kahoot_join_room_button"),
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text("Gabung")
+                        Text(
+                            text = "Host juga ikut menjawab soal",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Switch(
+                            checked = uiState.hostAlsoPlays,
+                            onCheckedChange = onSetHostAlsoPlays,
+                        )
+                    }
+
+                    Button(
+                        onClick = onCreateLiveRoom,
+                        enabled = !uiState.isLoading,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minimumInteractiveComponentSize()
+                            .testTag("kahoot_create_room_button"),
+                    ) {
+                        if (uiState.isLoading) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                color = MaterialTheme.colorScheme.onPrimary,
+                                strokeWidth = 2.dp,
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Filled.AddCircleOutline,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text("Buat Ruang PIN (${uiState.selectedGrade.label})")
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        OutlinedTextField(
+                            value = pinInput,
+                            onValueChange = { next ->
+                                pinInput = next.filter { it.isDigit() }.take(6)
+                                onClearError()
+                            },
+                            label = { Text("Masukkan 6 digit PIN") },
+                            placeholder = { Text("Contoh: 482910") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("kahoot_pin_input"),
+                        )
+                        OutlinedButton(
+                            onClick = { onJoinLiveRoom(pinInput) },
+                            enabled = !uiState.isLoading && pinInput.length == 6,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .testTag("kahoot_join_room_button"),
+                        ) {
+                            Text("Gabung")
+                        }
                     }
                 }
             }
@@ -1046,6 +1077,7 @@ private fun KahootQuestionStage(
 @Composable
 private fun KahootSoloSummaryContent(
     uiState: KahootUiState,
+    isOfflineMode: Boolean,
     onPlayAgain: () -> Unit,
     onOpenLeaderboard: () -> Unit,
     onBackToHub: () -> Unit,
@@ -1100,10 +1132,10 @@ private fun KahootSoloSummaryContent(
                         color = Color.White.copy(alpha = 0.18f),
                     ) {
                         Text(
-                            text = if (uiState.syncedResultToClass) {
-                                "Tersimpan di Peringkat ${uiState.selectedGrade.label}"
-                            } else {
-                                "Menyimpan ke Peringkat ${uiState.selectedGrade.label}…"
+                            text = when {
+                                isOfflineMode -> "Skor tersimpan lokal di perangkat (${uiState.selectedGrade.label})"
+                                uiState.syncedResultToClass -> "Tersimpan di Peringkat ${uiState.selectedGrade.label}"
+                                else -> "Menyimpan ke Peringkat ${uiState.selectedGrade.label}…"
                             },
                             style = MaterialTheme.typography.labelMedium,
                             color = Color.White,

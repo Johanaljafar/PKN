@@ -27,11 +27,15 @@
     <string name="drag_hint">Seret balok ke papan 8×8 untuk menyusun baris atau kolom penuh</string>
 
     <!-- Auth & Player Name Setup -->
-    <string name="auth_subtitle">Masuk dengan Google untuk menyimpan nama, memilih Fase &amp; Kelas, dan bersaing di peringkat kelas.</string>
+    <string name="auth_subtitle">Masuk dengan Google untuk sinkronisasi peringkat kelas &amp; ruang PIN live, atau langsung main offline tanpa akun.</string>
     <string name="auth_google_button">Masuk dengan Google</string>
+    <string name="auth_offline_button">Main Offline (Tanpa Akun)</string>
+    <string name="auth_offline_hint">Semua 540 soal Puzzle PKN &amp; Ujian Mandiri bisa dimainkan offline.</string>
     <string name="auth_loading">Memeriksa akun…</string>
     <string name="setup_title">Profil, Fase &amp; Kelas PKN</string>
     <string name="setup_subtitle">Pilih Fase Kurikulum Merdeka dan Kelasmu. Setiap kelas memiliki soal dan peringkat tersendiri.</string>
+    <string name="setup_offline_badge">Mode Offline · Masuk Google untuk Peringkat Cloud &amp; Ruang PIN</string>
+    <string name="setup_sign_in_google">Masuk Google</string>
     <string name="setup_fase_title">1. Pilih Tingkatan Fase</string>
     <string name="setup_grade_title">2. Pilih Kelas (%1$s)</string>
     <string name="setup_subject_title">3. Pilih Bidang Soal Puzzle</string>
@@ -57,10 +61,13 @@
     <string name="leaderboard_your_rank">Peringkat %1$s Anda: #%2$d dari %3$d siswa</string>
     <string name="leaderboard_entry_stats">Ujian %1$d · %2$d kuis · %3$d ujian</string>
     <string name="leaderboard_loading">Memuat peringkat kelas…</string>
+    <string name="leaderboard_offline_title">Peringkat Kelas Online Memerlukan Akun Google</string>
+    <string name="leaderboard_offline_desc">Anda sedang bermain dalam mode offline. Skor lokal tersimpan di HP ini. Masuk dengan Google untuk bersaing di peringkat kelas online.</string>
     <string name="leaderboard_retry">Coba Lagi</string>
     <string name="action_back">Kembali</string>
 
     <!-- Ujian Bareng -->
     <string name="kahoot_title">Ujian Bareng</string>
     <string name="kahoot_subtitle">Jawab cepat &amp; tepat untuk skor kecepatan dan bonus streak!</string>
+    <string name="kahoot_live_offline_desc">Ruang PIN Live memerlukan akun Google agar bisa terhubung dengan pemain lain. Ujian Mandiri (Solo Timed) tetap bisa dimainkan penuh secara offline.</string>
 </resources>

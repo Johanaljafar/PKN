@@ -65,6 +65,8 @@ data class GameUiState(
     val bestScore: Int = 0,
     val bestScoresBySubject: Map<QuizSubject, Int> = emptyMap(),
     val bestScoresByGrade: Map<SchoolGrade, Int> = emptyMap(),
+    val kahootBestByGrade: Map<SchoolGrade, Int> = emptyMap(),
+    val playerName: String = "",
     val selectedGrade: SchoolGrade = SchoolGrade.KELAS_7,
     val missionTarget: Int = INITIAL_MISSION_TARGET,
     val missionProgress: Int = 0,

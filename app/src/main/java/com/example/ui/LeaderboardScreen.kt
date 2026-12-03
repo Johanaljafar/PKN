@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -24,11 +25,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.WorkspacePremium
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -84,6 +87,10 @@ fun LeaderboardScreen(
     classLeaderboardState: ClassLeaderboardUiState,
     onSelectGrade: (SchoolGrade) -> Unit,
     onBack: () -> Unit,
+    localPlayerName: String = "",
+    localPuzzleBest: Int = 0,
+    localKahootBest: Int = 0,
+    onRequestGoogleSignIn: () -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
 
@@ -297,7 +304,85 @@ fun LeaderboardScreen(
                         .weight(1f),
                     contentAlignment = Alignment.TopCenter,
                 ) {
-                    when (classLeaderboardState) {
+                    if (currentUserId.isBlank()) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(24.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(22.dp),
+                                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+                                border = BorderStroke(1.5.dp, akidahColors.gold.copy(alpha = 0.6f)),
+                                modifier = Modifier.widthIn(max = 460.dp),
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(22.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.EmojiEvents,
+                                        contentDescription = null,
+                                        tint = akidahColors.gold,
+                                        modifier = Modifier.size(46.dp),
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.leaderboard_offline_title),
+                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                    Surface(
+                                        shape = RoundedCornerShape(14.dp),
+                                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
+                                        modifier = Modifier.fillMaxWidth(),
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.padding(14.dp),
+                                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                                        ) {
+                                            Text(
+                                                text = "${localPlayerName.ifBlank { "Siswa" }} · ${selectedGrade.label}",
+                                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            )
+                                            Text(
+                                                text = "Skor Puzzle Terbaik: $localPuzzleBest · Ujian Mandiri Terbaik: $localKahootBest",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            )
+                                        }
+                                    }
+                                    Text(
+                                        text = stringResource(R.string.leaderboard_offline_desc),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                    Spacer(Modifier.height(2.dp))
+                                    Button(
+                                        onClick = onRequestGoogleSignIn,
+                                        shape = RoundedCornerShape(14.dp),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .minimumInteractiveComponentSize()
+                                            .testTag("leaderboard_offline_signin_button"),
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.AutoMirrored.Filled.Login,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                        Spacer(Modifier.width(8.dp))
+                                        Text(stringResource(R.string.auth_google_button))
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        when (classLeaderboardState) {
                         ClassLeaderboardUiState.Loading -> {
                             Box(
                                 modifier = Modifier.fillMaxSize(),
@@ -459,6 +544,7 @@ fun LeaderboardScreen(
                                 }
                             }
                         }
+                    }
                     }
                 }
             }

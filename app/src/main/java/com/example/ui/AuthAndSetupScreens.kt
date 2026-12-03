@@ -341,6 +341,7 @@ fun signOut(
 @Composable
 fun AuthScreen(
     onAuthSuccess: () -> Unit,
+    onPlayOffline: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -498,6 +499,36 @@ fun AuthScreen(
                         }
                     }
                 }
+
+                OutlinedButton(
+                    onClick = onPlayOffline,
+                    shape = RoundedCornerShape(14.dp),
+                    border = BorderStroke(1.2.dp, akidahColors.gold.copy(alpha = 0.7f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .minimumInteractiveComponentSize()
+                        .testTag("offline_guest_button"),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.PlayArrow,
+                        contentDescription = null,
+                        tint = akidahColors.gold,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.auth_offline_button),
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+
+                Text(
+                    text = stringResource(R.string.auth_offline_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
             }
         }
     }
@@ -525,6 +556,11 @@ fun PlayerSetupScreen(
     onSaveAndStartKahoot: (String) -> Unit,
     onOpenLeaderboard: (SchoolGrade) -> Unit,
     onSignedOut: () -> Unit,
+    isOfflineMode: Boolean = false,
+    localSavedName: String = "",
+    localPuzzleBestScore: Int = 0,
+    localKahootBestScore: Int = 0,
+    onRequestGoogleSignIn: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -533,19 +569,23 @@ fun PlayerSetupScreen(
     val selectedFase = selectedGrade.fase
 
     val cloudName = classPlayerEntry?.playerName
-    var playerNameInput by rememberSaveable(currentUserId) {
+    var playerNameInput by rememberSaveable(currentUserId, isOfflineMode) {
         mutableStateOf(
-            defaultDisplayName
+            localSavedName
+                .ifBlank { defaultDisplayName }
                 .trim()
                 .take(LeaderboardRepository.MAX_NAME_LENGTH),
         )
     }
-    var hasSyncedInitialCloudName by rememberSaveable(currentUserId) { mutableStateOf(false) }
+    var hasSyncedInitialCloudName by rememberSaveable(currentUserId, isOfflineMode) { mutableStateOf(false) }
 
-    LaunchedEffect(cloudName) {
-        if (!hasSyncedInitialCloudName && !cloudName.isNullOrBlank()) {
-            playerNameInput = cloudName
-            hasSyncedInitialCloudName = true
+    LaunchedEffect(cloudName, localSavedName) {
+        if (!hasSyncedInitialCloudName) {
+            val preferred = cloudName?.takeIf { it.isNotBlank() } ?: localSavedName.takeIf { it.isNotBlank() }
+            if (preferred != null) {
+                playerNameInput = preferred
+                hasSyncedInitialCloudName = true
+            }
         }
     }
 
@@ -617,23 +657,38 @@ fun PlayerSetupScreen(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                IconButton(
-                    onClick = {
-                        signOut(
-                            credentialManager = credentialManager,
-                            scope = scope,
-                            onSignOutComplete = onSignedOut,
+                if (isOfflineMode) {
+                    IconButton(
+                        onClick = onRequestGoogleSignIn,
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .testTag("setup_sign_in_button"),
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.Login,
+                            contentDescription = stringResource(R.string.setup_sign_in_google),
+                            tint = akidahColors.gold,
                         )
-                    },
-                    modifier = Modifier
-                        .minimumInteractiveComponentSize()
-                        .testTag("sign_out_button"),
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.Logout,
-                        contentDescription = stringResource(R.string.setup_sign_out),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    }
+                } else {
+                    IconButton(
+                        onClick = {
+                            signOut(
+                                credentialManager = credentialManager,
+                                scope = scope,
+                                onSignOutComplete = onSignedOut,
+                            )
+                        },
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .testTag("sign_out_button"),
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.Logout,
+                            contentDescription = stringResource(R.string.setup_sign_out),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
 
@@ -725,6 +780,43 @@ fun PlayerSetupScreen(
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
+                            }
+                        }
+                    } else if (isOfflineMode) {
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = akidahColors.goldContainer.copy(alpha = 0.55f),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("offline_profile_summary"),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.EmojiEvents,
+                                    contentDescription = null,
+                                    tint = akidahColors.gold,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = "${selectedGrade.label} · Skor Lokal: Puzzle $localPuzzleBestScore · Ujian $localKahootBestScore",
+                                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.setup_offline_badge),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
                             }
                         }
                     }
@@ -905,71 +997,95 @@ fun PlayerSetupScreen(
                         }
                     }
 
-                    when (classLeaderboardState) {
-                        ClassLeaderboardUiState.Loading -> {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 8.dp),
-                                horizontalArrangement = Arrangement.Center,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(18.dp),
-                                    strokeWidth = 2.dp,
-                                )
-                                Spacer(Modifier.width(8.dp))
+                    if (isOfflineMode) {
+                        Text(
+                            text = stringResource(R.string.leaderboard_offline_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        OutlinedButton(
+                            onClick = onRequestGoogleSignIn,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .minimumInteractiveComponentSize()
+                                .testTag("setup_leaderboard_signin_button"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.Login,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.auth_google_button))
+                        }
+                    } else {
+                        when (classLeaderboardState) {
+                            ClassLeaderboardUiState.Loading -> {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 8.dp),
+                                    horizontalArrangement = Arrangement.Center,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(18.dp),
+                                        strokeWidth = 2.dp,
+                                    )
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(
+                                        text = stringResource(R.string.leaderboard_loading),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+
+                            is ClassLeaderboardUiState.Error -> {
                                 Text(
-                                    text = stringResource(R.string.leaderboard_loading),
+                                    text = classLeaderboardState.message,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = MaterialTheme.colorScheme.error,
                                 )
                             }
-                        }
 
-                        is ClassLeaderboardUiState.Error -> {
-                            Text(
-                                text = classLeaderboardState.message,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error,
-                            )
-                        }
-
-                        is ClassLeaderboardUiState.Success -> {
-                            val topThree = classLeaderboardState.entries.take(3)
-                            if (topThree.isEmpty()) {
-                                Text(
-                                    text = stringResource(R.string.leaderboard_empty, selectedGrade.label),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            } else {
-                                topThree.forEachIndexed { idx, entry ->
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        Text(
-                                            text = "#${idx + 1}",
-                                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                                            color = if (idx == 0) akidahColors.gold else MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.width(32.dp),
-                                        )
-                                        Text(
-                                            text = entry.playerName,
-                                            style = MaterialTheme.typography.bodyMedium.copy(
-                                                fontWeight = if (entry.userId == currentUserId) FontWeight.Bold else FontWeight.Medium,
-                                            ),
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            modifier = Modifier.weight(1f),
-                                        )
-                                        Text(
-                                            text = entry.bestScore.toString(),
-                                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                            color = akidahColors.gold,
-                                        )
+                            is ClassLeaderboardUiState.Success -> {
+                                val topThree = classLeaderboardState.entries.take(3)
+                                if (topThree.isEmpty()) {
+                                    Text(
+                                        text = stringResource(R.string.leaderboard_empty, selectedGrade.label),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                } else {
+                                    topThree.forEachIndexed { idx, entry ->
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            Text(
+                                                text = "#${idx + 1}",
+                                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                                color = if (idx == 0) akidahColors.gold else MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.width(32.dp),
+                                            )
+                                            Text(
+                                                text = entry.playerName,
+                                                style = MaterialTheme.typography.bodyMedium.copy(
+                                                    fontWeight = if (entry.userId == currentUserId) FontWeight.Bold else FontWeight.Medium,
+                                                ),
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.weight(1f),
+                                            )
+                                            Text(
+                                                text = entry.bestScore.toString(),
+                                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                                color = akidahColors.gold,
+                                            )
+                                        }
                                     }
                                 }
                             }
