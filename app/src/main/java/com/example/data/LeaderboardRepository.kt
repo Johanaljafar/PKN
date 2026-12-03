@@ -10,6 +10,7 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
+import com.google.firebase.firestore.Source
 import com.google.firebase.firestore.snapshots
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -121,8 +122,18 @@ class LeaderboardRepository(
                 .collection(ENTRIES_SUBCOLLECTION)
                 .document(uid)
             docPath = docRef.path
-            val snapshot = docRef.get().await()
-            if (!snapshot.exists()) {
+            val snapshot = try {
+                docRef.get().await()
+            } catch (e: FirebaseFirestoreException) {
+                if (e.code == FirebaseFirestoreException.Code.UNAVAILABLE ||
+                    e.code == FirebaseFirestoreException.Code.DEADLINE_EXCEEDED
+                ) {
+                    runCatching { docRef.get(Source.CACHE).await() }.getOrNull()
+                } else {
+                    throw e
+                }
+            }
+            if (snapshot == null || !snapshot.exists()) {
                 val payload = mapOf(
                     "userId" to uid,
                     "gradeNumber" to grade.number,

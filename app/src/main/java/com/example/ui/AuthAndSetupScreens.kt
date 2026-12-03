@@ -2,6 +2,9 @@ package com.example.ui
 
 import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
+import android.content.pm.PackageManager
+import android.os.Build
 import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -29,6 +32,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Login
@@ -85,6 +89,10 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.GetCredentialProviderConfigurationException
+import androidx.credentials.exceptions.GetCredentialUnsupportedException
+import androidx.credentials.exceptions.NoCredentialException
 import com.example.R
 import com.example.data.ClassLeaderboardEntry
 import com.example.data.CurriculumFase
@@ -102,15 +110,82 @@ import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential.Companion.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
 import com.google.firebase.Firebase
+import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.auth
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import java.security.MessageDigest
 
 private const val AUTH_TAG = "Auth"
+private const val AUTO_SIGN_IN_TIMEOUT_MS = 4_000L
+private const val RAPID_CANCEL_THRESHOLD_MS = 600L
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
+@Suppress("DEPRECATION")
+private fun getRuntimeSigningSha1(context: Context): String? {
+    return runCatching {
+        val pm = context.packageManager
+        val pkgName = context.packageName
+        val certBytes = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val info = pm.getPackageInfo(pkgName, PackageManager.GET_SIGNING_CERTIFICATES)
+            val signers = info.signingInfo?.apkContentsSigners
+                ?: info.signingInfo?.signingCertificateHistory
+            signers?.firstOrNull()?.toByteArray()
+        } else {
+            val info = pm.getPackageInfo(pkgName, PackageManager.GET_SIGNATURES)
+            info.signatures?.firstOrNull()?.toByteArray()
+        } ?: return null
+        val digest = MessageDigest.getInstance("SHA-1").digest(certBytes)
+        digest.joinToString(":") { "%02X".format(it) }
+    }.getOrNull()
+}
+
+private fun formatGoogleSignInError(context: Context, error: Throwable): String {
+    val rawMessage = error.message.orEmpty()
+    val lower = rawMessage.lowercase()
+    val sha1 = getRuntimeSigningSha1(context)
+    val appInfoSuffix = if (sha1 != null) {
+        "\nPackage: ${context.packageName}\nSHA-1 perangkat ini: $sha1"
+    } else {
+        "\nPackage: ${context.packageName}"
+    }
+    return when {
+        error is GetCredentialProviderConfigurationException ||
+            (lower.contains("provider") && lower.contains("not found")) ->
+            "Layanan Google Play / pengelola kredensial belum tersedia atau perlu diperbarui di perangkat ini."
+        lower.contains("api_key_android_app_blocked") ||
+            lower.contains("requests from this android client") ||
+            lower.contains("api key") && lower.contains("blocked") ->
+            "API Key Firebase/Google Cloud diblokir untuk aplikasi ini. Pastikan SHA-1 ini ditambahkan di Google Cloud Credentials & Identity Toolkit API diizinkan.$appInfoSuffix"
+        lower.contains("developer console") ||
+            lower.contains("28444") ||
+            lower.contains("10:") ||
+            lower.contains("sha") ||
+            lower.contains("configuration") ->
+            "SHA-1 aplikasi belum terdaftar di Firebase Console / OAuth Android client.$appInfoSuffix"
+        error is NoCredentialException || lower.contains("no credentials available") ->
+            "Tidak ditemukan akun Google yang aktif di perangkat ini. Tambahkan akun Google di Setelan HP lalu coba lagi."
+        lower.contains("temporarily blocked") ->
+            "Permintaan login Google diblokir sementara karena beberapa percobaan gagal berturut-turut. Pastikan SHA-1 terdaftar lalu coba lagi sebentar lagi.$appInfoSuffix"
+        lower.contains("network") || lower.contains("timeout") || lower.contains("16:") ->
+            "Koneksi internet atau layanan Google sedang bermasalah. Periksa jaringan lalu coba lagi."
+        error is FirebaseAuthException ->
+            "Autentikasi Firebase gagal (${error.errorCode}): ${error.localizedMessage ?: "silakan coba lagi."}$appInfoSuffix"
+        else ->
+            error.localizedMessage?.takeIf { it.isNotBlank() } ?: "Gagal masuk dengan Google."
+    }
+}
 
 fun attemptAutoSignIn(
     context: Context,
@@ -129,6 +204,7 @@ fun attemptAutoSignIn(
         onUnauthenticated()
         return
     }
+    val targetContext = context.findActivity() ?: context
     val googleIdOption = GetGoogleIdOption.Builder()
         .setFilterByAuthorizedAccounts(true)
         .setServerClientId(clientId)
@@ -139,7 +215,10 @@ fun attemptAutoSignIn(
         .build()
     scope.launch {
         try {
-            val cred = credentialManager.getCredential(context, request).credential
+            val response = withTimeoutOrNull(AUTO_SIGN_IN_TIMEOUT_MS) {
+                credentialManager.getCredential(targetContext, request)
+            }
+            val cred = response?.credential
             if (cred is CustomCredential && cred.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
                 val token = GoogleIdTokenCredential.createFrom(cred.data).idToken
                 Firebase.auth.signInWithCredential(GoogleAuthProvider.getCredential(token, null)).await()
@@ -147,6 +226,8 @@ fun attemptAutoSignIn(
             } else {
                 onUnauthenticated()
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: Exception) {
             onUnauthenticated()
         }
@@ -167,19 +248,37 @@ fun onGoogleSignInClicked(
         onAuthError("Konfigurasi Google Sign-In belum tersedia.")
         return
     }
-    val activity = context as? Activity
+    val activity = context.findActivity()
     if (activity == null) {
         onAuthError("Activity tidak tersedia untuk proses masuk.")
         return
     }
-    val signInOption = GetSignInWithGoogleOption.Builder(serverClientId = clientId).build()
-    val request = GetCredentialRequest.Builder()
-        .addCredentialOption(signInOption)
+    val primaryRequest = GetCredentialRequest.Builder()
+        .addCredentialOption(GetSignInWithGoogleOption.Builder(serverClientId = clientId).build())
         .build()
 
     scope.launch {
+        val startedAtMs = System.currentTimeMillis()
         try {
-            val cred = credentialManager.getCredential(activity, request).credential
+            val response = try {
+                credentialManager.getCredential(activity, primaryRequest)
+            } catch (e: GetCredentialException) {
+                if (e is NoCredentialException || e is GetCredentialUnsupportedException) {
+                    Log.w(AUTH_TAG, "Primary SignInWithGoogle returned ${e::class.simpleName}, trying GoogleIdOption fallback", e)
+                    val fallbackOption = GetGoogleIdOption.Builder()
+                        .setFilterByAuthorizedAccounts(false)
+                        .setServerClientId(clientId)
+                        .setAutoSelectEnabled(false)
+                        .build()
+                    val fallbackRequest = GetCredentialRequest.Builder()
+                        .addCredentialOption(fallbackOption)
+                        .build()
+                    credentialManager.getCredential(activity, fallbackRequest)
+                } else {
+                    throw e
+                }
+            }
+            val cred = response.credential
             if (cred is CustomCredential && cred.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
                 val token = GoogleIdTokenCredential.createFrom(cred.data).idToken
                 Firebase.auth.signInWithCredential(GoogleAuthProvider.getCredential(token, null)).await()
@@ -187,12 +286,35 @@ fun onGoogleSignInClicked(
             } else {
                 onAuthError("Tipe kredensial tidak dikenali.")
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: GetCredentialCancellationException) {
-            Log.w(AUTH_TAG, "Google Sign-In cancelled or dismissed: ${e.message}", e)
-            onAuthCancelled()
+            val elapsedMs = System.currentTimeMillis() - startedAtMs
+            Log.w(AUTH_TAG, "Google Sign-In cancelled (${elapsedMs}ms): ${e.message}", e)
+            val msgLower = e.message.orEmpty().lowercase()
+            when {
+                msgLower.contains("developer console") ||
+                    msgLower.contains("28444") ||
+                    msgLower.contains("10:") ||
+                    msgLower.contains("configuration") ||
+                    msgLower.contains("temporarily blocked") -> {
+                    onAuthError(formatGoogleSignInError(activity, e))
+                }
+                elapsedMs < RAPID_CANCEL_THRESHOLD_MS -> {
+                    val sha1 = getRuntimeSigningSha1(activity)
+                    val shaLine = if (sha1 != null) "\nPackage: ${activity.packageName}\nSHA-1 perangkat ini: $sha1" else ""
+                    onAuthError(
+                        "Dialog login Google tertutup otomatis oleh layanan Google Play. Pastikan akun Google aktif di perangkat dan SHA-1 aplikasi sudah terdaftar di Firebase Console / API Key.$shaLine",
+                    )
+                }
+                else -> onAuthCancelled()
+            }
+        } catch (e: GetCredentialException) {
+            Log.e(AUTH_TAG, "Google Sign-In CredentialException", e)
+            onAuthError(formatGoogleSignInError(activity, e))
         } catch (e: Exception) {
             Log.e(AUTH_TAG, "Google Sign-In failed", e)
-            onAuthError(e.localizedMessage ?: "Gagal masuk dengan Google.")
+            onAuthError(formatGoogleSignInError(activity, e))
         }
     }
 }
@@ -249,6 +371,7 @@ fun AuthScreen(
             .fillMaxSize()
             .batikBackdrop()
             .windowInsetsPadding(WindowInsets.safeDrawing)
+            .verticalScroll(rememberScrollState())
             .padding(20.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -297,13 +420,15 @@ fun AuthScreen(
                         color = MaterialTheme.colorScheme.error.copy(alpha = 0.12f),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text(
-                            text = errorMessage.orEmpty(),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(10.dp),
-                        )
+                        SelectionContainer {
+                            Text(
+                                text = errorMessage.orEmpty(),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(10.dp),
+                            )
+                        }
                     }
                 }
 

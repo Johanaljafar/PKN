@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 sealed interface ClassLeaderboardUiState {
     data object Loading : ClassLeaderboardUiState
@@ -103,16 +104,32 @@ class LeaderboardViewModel(
         _nameError.value = null
         _isSavingName.value = true
         viewModelScope.launch {
-            val classResult = repository.saveClassPlayerName(trimmed, grade)
-            // Keep legacy collection synchronized quietly for legacy subjects
-            if (subject != QuizSubject.BHINNEKA_TUNGGAL_IKA) {
-                repository.savePlayerName(trimmed, subject)
+            val classResult = withTimeoutOrNull(4_500L) {
+                val result = repository.saveClassPlayerName(trimmed, grade)
+                if (subject != QuizSubject.BHINNEKA_TUNGGAL_IKA) {
+                    repository.savePlayerName(trimmed, subject)
+                }
+                result
             }
             _isSavingName.value = false
+            if (classResult == null) {
+                onSaved(trimmed)
+                return@launch
+            }
             classResult.onSuccess {
                 onSaved(trimmed)
             }.onFailure { err ->
-                _nameError.value = err.localizedMessage ?: "Gagal menyimpan nama pemain."
+                val firestoreCode = generateSequence<Throwable>(err) { it.cause }
+                    .filterIsInstance<FirebaseFirestoreException>()
+                    .firstOrNull()
+                    ?.code
+                if (firestoreCode == FirebaseFirestoreException.Code.UNAVAILABLE ||
+                    firestoreCode == FirebaseFirestoreException.Code.DEADLINE_EXCEEDED
+                ) {
+                    onSaved(trimmed)
+                } else {
+                    _nameError.value = err.localizedMessage ?: "Gagal menyimpan nama pemain."
+                }
             }
         }
     }

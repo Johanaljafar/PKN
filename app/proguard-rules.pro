@@ -11,3 +11,11 @@
 -keepclassmembers class * {
     @androidx.annotation.Keep *;
 }
+
+# Keep Jetpack Credential Manager, Google Identity, and Firebase Auth reflection targets
+-keep class androidx.credentials.** { *; }
+-keep class com.google.android.libraries.identity.googleid.** { *; }
+-keep class com.google.firebase.auth.** { *; }
+-keepclassmembers class * extends androidx.lifecycle.ViewModel {
+    <init>(...);
+}
