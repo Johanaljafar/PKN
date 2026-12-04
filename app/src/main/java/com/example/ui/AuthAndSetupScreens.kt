@@ -151,19 +151,30 @@ private fun getRuntimeSigningSha1(context: Context): String? {
     }.getOrNull()
 }
 
-private fun formatGoogleSignInError(context: Context, error: Throwable): String {
-    val rawMessage = error.message.orEmpty()
+private fun formatGoogleSignInError(
+    context: Context,
+    error: Throwable,
+    clientId: String = "",
+): String {
+    val rawMessage = error.message.orEmpty().trim()
     val lower = rawMessage.lowercase()
     val sha1 = getRuntimeSigningSha1(context)
-    val appInfoSuffix = if (sha1 != null) {
-        "\nPackage: ${context.packageName}\nSHA-1 perangkat ini: $sha1"
+    val detailLine = if (rawMessage.isNotBlank()) {
+        "\nDetail: ${error::class.simpleName}: ${rawMessage.take(180)}"
     } else {
-        "\nPackage: ${context.packageName}"
+        "\nDetail: ${error::class.simpleName}"
+    }
+    val clientLine = if (clientId.isNotBlank()) "\nClient ID: $clientId" else ""
+    val appInfoSuffix = buildString {
+        append("\nPackage: ${context.packageName}")
+        if (sha1 != null) append("\nSHA-1 perangkat ini: $sha1")
+        append(clientLine)
+        append(detailLine)
     }
     return when {
         error is GetCredentialProviderConfigurationException ||
             (lower.contains("provider") && lower.contains("not found")) ->
-            "Layanan Google Play / pengelola kredensial belum tersedia atau perlu diperbarui di perangkat ini."
+            "Layanan Google Play / pengelola kredensial belum tersedia atau perlu diperbarui di perangkat ini.$appInfoSuffix"
         lower.contains("api_key_android_app_blocked") ||
             lower.contains("requests from this android client") ||
             lower.contains("api key") && lower.contains("blocked") ->
@@ -173,17 +184,17 @@ private fun formatGoogleSignInError(context: Context, error: Throwable): String 
             lower.contains("10:") ||
             lower.contains("sha") ||
             lower.contains("configuration") ->
-            "SHA-1 aplikasi belum terdaftar di Firebase Console / OAuth Android client.$appInfoSuffix"
+            "Konfigurasi OAuth / SHA-1 belum cocok di Firebase Console atau Google Cloud.$appInfoSuffix"
         error is NoCredentialException || lower.contains("no credentials available") ->
-            "Tidak ditemukan akun Google yang aktif di perangkat ini. Tambahkan akun Google di Setelan HP lalu coba lagi."
+            "Tidak ditemukan akun Google yang aktif di perangkat ini. Tambahkan akun Google di Setelan HP lalu coba lagi.$appInfoSuffix"
         lower.contains("temporarily blocked") ->
-            "Permintaan login Google diblokir sementara karena beberapa percobaan gagal berturut-turut. Pastikan SHA-1 terdaftar lalu coba lagi sebentar lagi.$appInfoSuffix"
+            "Permintaan login Google diblokir sementara oleh Google Play Services karena beberapa kali gagal berturut-turut. Tunggu beberapa menit lalu coba lagi.$appInfoSuffix"
         lower.contains("network") || lower.contains("timeout") || lower.contains("16:") ->
-            "Koneksi internet atau layanan Google sedang bermasalah. Periksa jaringan lalu coba lagi."
+            "Koneksi internet atau layanan Google sedang bermasalah. Periksa jaringan lalu coba lagi.$appInfoSuffix"
         error is FirebaseAuthException ->
             "Autentikasi Firebase gagal (${error.errorCode}): ${error.localizedMessage ?: "silakan coba lagi."}$appInfoSuffix"
         else ->
-            error.localizedMessage?.takeIf { it.isNotBlank() } ?: "Gagal masuk dengan Google."
+            "${error.localizedMessage?.takeIf { it.isNotBlank() } ?: "Gagal masuk dengan Google."}$appInfoSuffix"
     }
 }
 
@@ -292,29 +303,32 @@ fun onGoogleSignInClicked(
             val elapsedMs = System.currentTimeMillis() - startedAtMs
             Log.w(AUTH_TAG, "Google Sign-In cancelled (${elapsedMs}ms): ${e.message}", e)
             val msgLower = e.message.orEmpty().lowercase()
+            val isExplicitUserCancel = msgLower.contains("user cancel") ||
+                msgLower.contains("cancelled by the user") ||
+                msgLower.contains("canceled by the user") ||
+                msgLower.contains("cancel the operation")
+            val isConfigOrPlayError = msgLower.contains("developer console") ||
+                msgLower.contains("28444") ||
+                msgLower.contains("10:") ||
+                msgLower.contains("16:") ||
+                msgLower.contains("configuration") ||
+                msgLower.contains("temporarily blocked") ||
+                msgLower.contains("reauth") ||
+                msgLower.contains("failed") ||
+                msgLower.contains("error")
             when {
-                msgLower.contains("developer console") ||
-                    msgLower.contains("28444") ||
-                    msgLower.contains("10:") ||
-                    msgLower.contains("configuration") ||
-                    msgLower.contains("temporarily blocked") -> {
-                    onAuthError(formatGoogleSignInError(activity, e))
-                }
-                elapsedMs < RAPID_CANCEL_THRESHOLD_MS -> {
-                    val sha1 = getRuntimeSigningSha1(activity)
-                    val shaLine = if (sha1 != null) "\nPackage: ${activity.packageName}\nSHA-1 perangkat ini: $sha1" else ""
-                    onAuthError(
-                        "Dialog login Google tertutup otomatis oleh layanan Google Play. Pastikan akun Google aktif di perangkat dan SHA-1 aplikasi sudah terdaftar di Firebase Console / API Key.$shaLine",
-                    )
+                isConfigOrPlayError -> onAuthError(formatGoogleSignInError(activity, e, clientId))
+                !isExplicitUserCancel && (elapsedMs < RAPID_CANCEL_THRESHOLD_MS || msgLower.isNotBlank()) -> {
+                    onAuthError(formatGoogleSignInError(activity, e, clientId))
                 }
                 else -> onAuthCancelled()
             }
         } catch (e: GetCredentialException) {
             Log.e(AUTH_TAG, "Google Sign-In CredentialException", e)
-            onAuthError(formatGoogleSignInError(activity, e))
+            onAuthError(formatGoogleSignInError(activity, e, clientId))
         } catch (e: Exception) {
             Log.e(AUTH_TAG, "Google Sign-In failed", e)
-            onAuthError(formatGoogleSignInError(activity, e))
+            onAuthError(formatGoogleSignInError(activity, e, clientId))
         }
     }
 }

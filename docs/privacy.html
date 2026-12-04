@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kebijakan Privasi — pkn (com.pkn.fullday)</title>
+  <meta name="description" content="Kebijakan Privasi resmi untuk aplikasi Android pkn (com.pkn.fullday)." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-badge">PKN</div>
+        <div>
+          <p class="brand-title">pkn</p>
+          <p class="brand-subtitle">Kebijakan Privasi Aplikasi</p>
+        </div>
+      </div>
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a href="index.html">Beranda</a>
+        <a href="privacy.html" class="active">Kebijakan Privasi</a>
+        <a href="terms.html">Persyaratan Layanan</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="card">
+      <span class="hero-tag">Terakhir diperbarui: 4 Desember 2026</span>
+      <h1>Kebijakan Privasi Aplikasi pkn</h1>
+      <p>
+        Kebijakan Privasi ini menjelaskan bagaimana aplikasi Android <strong>pkn</strong>
+        (ID paket: <code>com.pkn.fullday</code>), yang dikembangkan dan dikelola oleh pengembang
+        (<a href="mailto:johan.aljafar@gmail.com">johan.aljafar@gmail.com</a>), mengumpulkan, menggunakan,
+        dan melindungi informasi pengguna.
+      </p>
+
+      <h2>1. Data yang Kami Kumpulkan dan Proses</h2>
+      <h3>a. Mode Offline (Tanpa Masuk Akun)</h3>
+      <p>
+        Anda dapat memainkan seluruh fitur Puzzle PKN, Bank Soal, dan Ujian Mandiri secara offline tanpa masuk
+        dengan Akun Google. Pada mode ini, skor terbaik, pilihan kelas, nama tampilan lokal, tema tampilan, dan
+        pengaturan suara hanya disimpan secara lokal di perangkat Anda menggunakan Android DataStore.
+      </p>
+
+      <h3>b. Masuk dengan Google (Opsional untuk Fitur Online)</h3>
+      <p>
+        Jika Anda memilih untuk masuk menggunakan fitur <strong>Masuk dengan Google</strong> (melalui Android
+        Credential Manager dan Firebase Authentication), kami menggunakan token identitas Google Anda semata-mata
+        untuk mengautentikasi sesi Anda secara aman.
+      </p>
+      <ul>
+        <li>Kami menerima pengenal akun autentikasi unik (Firebase UID) untuk memisahkan kepemilikan skor dan ruang ujian Anda.</li>
+        <li>Kami <strong>tidak</strong> menyimpan kata sandi Akun Google Anda.</li>
+        <li>Kami <strong>tidak</strong> mengakses email, kontak, file Google Drive, kalender, atau data Google pribadi lainnya di luar autentikasi masuk aplikasi.</li>
+      </ul>
+
+      <h3>c. Data Papan Skor Kelas &amp; Ujian Bareng (Cloud Firestore)</h3>
+      <p>
+        Saat Anda bermain dalam mode online setelah masuk dengan Google, aplikasi menyimpan data berikut di
+        <strong>Google Firebase Cloud Firestore</strong>:
+      </p>
+      <ul>
+        <li><strong>Nama tampilan siswa/pemain</strong> (2–24 karakter yang Anda ketik sendiri di profil aplikasi).</li>
+        <li><strong>Pilihan tingkat kelas dan fase</strong> (Kelas 1–12 dan Fase A–F).</li>
+        <li><strong>Skor dan statistik permainan/kuis</strong> (skor tertinggi per mata pelajaran, jumlah kuis benar, misi selesai, ujian selesai, dan skor sesi di ruang PIN live).</li>
+        <li><strong>Stempel waktu pembaruan</strong> untuk keperluan urutan peringkat dan sinkronisasi ruang ujian.</li>
+      </ul>
+
+      <h2>2. Cara Kami Menggunakan Informasi</h2>
+      <ul>
+        <li>Memverifikasi identitas pengguna agar hanya pemilik akun yang dapat memperbarui atau menghapus entri skornya sendiri.</li>
+        <li>Menampilkan peringkat kelas pada fitur <em>Papan Skor Kelas</em> dan papan skor langsung pada fitur <em>Ujian Bareng</em>.</li>
+        <li>Menyimpan preferensi permainan dan progres skor lokal Anda.</li>
+      </ul>
+      <p>
+        Kami <strong>tidak</strong> menjual data pengguna, <strong>tidak</strong> menampilkan iklan, dan
+        <strong>tidak</strong> menggunakan layanan pelacakan atau periklanan pihak ketiga.
+      </p>
+
+      <h2>3. Berbagi Informasi &amp; Visibilitas Publik Terbatas</h2>
+      <p>
+        Nama tampilan dan skor yang Anda kirimkan ke <em>Papan Skor Kelas</em> atau <em>Ujian Bareng</em>
+        dapat dilihat oleh pengguna lain yang masuk dan membuka kelas yang sama atau bergabung ke kode PIN ruang
+        ujian yang sama. Hindari menggunakan informasi pribadi sensitif (seperti alamat rumah, nomor telepon, atau
+        NIK) sebagai nama tampilan pemain.
+      </p>
+
+      <h2>4. Penyedia Layanan Pihak Ketiga</h2>
+      <p>
+        Untuk fitur autentikasi dan basis data online, aplikasi menggunakan layanan infrastruktur Google LLC berikut:
+      </p>
+      <ul>
+        <li><strong>Google Sign-In / Android Credential Manager</strong> — autentikasi akun Google.</li>
+        <li><strong>Firebase Authentication &amp; Cloud Firestore</strong> — pengelolaan sesi masuk dan penyimpanan skor papan peringkat/ruang ujian.</li>
+      </ul>
+
+      <h2>5. Izin Perangkat Android</h2>
+      <p>
+        Aplikasi hanya menggunakan izin <code>INTERNET</code> untuk komunikasi autentikasi Google dan Cloud
+        Firestore. Aplikasi tidak meminta izin lokasi GPS, kamera, mikrofon, kontak, maupun penyimpanan media.
+      </p>
+
+      <h2>6. Keamanan &amp; Retensi Data</h2>
+      <p>
+        Seluruh komunikasi antara aplikasi dan server Firebase dilindungi enkripsi HTTPS/TLS serta aturan
+        keamanan Cloud Firestore (<em>zero-trust security rules</em>) yang membatasi perubahan data hanya kepada
+        pemilik UID terautentikasi. Data disimpan selama diperlukan untuk menyediakan layanan papan peringkat dan
+        akan dihapus apabila pengguna mengajukan permintaan penghapusan.
+      </p>
+
+      <h2>7. Privasi Anak &amp; Pelajar</h2>
+      <p>
+        Aplikasi ini dirancang sebagai media pembelajaran PKN untuk pelajar SD hingga SMA/SMK. Orang tua, wali,
+        atau guru dapat memantau penggunaan aplikasi oleh siswa di bawah umur. Jika Anda adalah orang tua/wali dan
+        mengetahui anak Anda mengirimkan data pribadi tanpa izin, silakan hubungi kami agar data tersebut segera
+        kami hapus.
+      </p>
+
+      <h2>8. Hak Pengguna &amp; Permintaan Penghapusan Data</h2>
+      <ul>
+        <li>Anda dapat berhenti membagikan data online kapan saja dengan menekan tombol <strong>Keluar Akun</strong> atau bermain dalam mode offline.</li>
+        <li>Anda dapat menghapus seluruh data lokal dengan menghapus data aplikasi melalui Setelan perangkat Android atau mencopot aplikasi.</li>
+        <li>Anda dapat meminta penghapusan akun autentikasi beserta seluruh catatan skor Anda di Cloud Firestore dengan mengirim email ke <a href="mailto:johan.aljafar@gmail.com">johan.aljafar@gmail.com</a> dengan subjek <em>Permintaan Penghapusan Data Aplikasi pkn</em>.</li>
+      </ul>
+
+      <h2>9. Perubahan Kebijakan Privasi</h2>
+      <p>
+        Kami dapat memperbarui Kebijakan Privasi ini sewaktu-waktu apabila terdapat pembaruan fitur atau ketentuan
+        hukum. Tanggal pembaruan terbaru akan selalu tercantum di bagian atas halaman ini.
+      </p>
+
+      <h2>10. Hubungi Kami</h2>
+      <p>
+        Jika Anda memiliki pertanyaan mengenai Kebijakan Privasi ini, hubungi kami di:
+        <br />
+        Email: <a href="mailto:johan.aljafar@gmail.com">johan.aljafar@gmail.com</a>
+      </p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-links">
+        <a href="index.html">Beranda</a>
+        <a href="privacy.html">Kebijakan Privasi</a>
+        <a href="terms.html">Persyaratan Layanan</a>
+        <a href="mailto:johan.aljafar@gmail.com">Kontak Pengembang</a>
+      </div>
+      <div>&copy; 2026 Aplikasi pkn (com.pkn.fullday). Seluruh hak cipta dilindungi.</div>
+    </div>
+  </footer>
+</body>
+</html>
